@@ -6,7 +6,7 @@
 <link rel="preload" as="script" href="card_audio_v44.js" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="./favicon.png">
-<title>CapyLabo — Papercut boat animatic — v44</title>
+<title>CapyLabo — Papercut boat animatic — v45</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
@@ -173,6 +173,14 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
 .stage.final-view{touch-action:none;cursor:default}
 .stage.final-view.dragging,.stage.final-view.dragging *{cursor:grabbing!important}
 
+#ice{z-index:12;overflow:hidden}
+.ice-flake{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.ice-face{position:absolute;inset:0;transform-style:preserve-3d}
+.ice-face img{width:100%;inset:0;filter:drop-shadow(0 0 4px #ffe8a47a)}
+.ice-face img:first-child{transform:translateZ(-2px);filter:brightness(.76) sepia(.17) hue-rotate(164deg) drop-shadow(1px 3px 3px #092b4d6b)}
+.ice-shine{position:absolute;width:48%;aspect-ratio:1;background:radial-gradient(circle,#fff 0%,#fff4b9 4%,#ffbe47a6 12%,#ffbd522e 36%,transparent 65%);mix-blend-mode:screen}
+.ice-shine::before,.ice-shine::after{content:"";position:absolute;inset:3%;background:#fffce1;clip-path:polygon(50% 0,53% 43%,58% 47%,100% 50%,58% 53%,53% 57%,50% 100%,47% 57%,42% 53%,0 50%,42% 47%,47% 43%)}
+.ice-shine::after{transform:rotate(45deg) scale(.41);opacity:.83}
 </style>
 </head>
 <body>
@@ -196,6 +204,7 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
       <div class="actor sprite-actor delivery-gift" data-track="gift"><img alt="Striped Japanese furoshiki parcel" draggable="false"></div>
     </div><div class="layer" id="trees"><img src="trees.png" alt="Close snow-covered foreground branches framing the scene" draggable="false"></div>
     <div class="layer" id="boatFront"><canvas id="boatFrontCanvas" width="1280" height="720" aria-hidden="true"></canvas></div>
+    <div class="layer" id="ice" aria-hidden="true"></div>
     <div class="layer" id="snow"><canvas id="snowCanvas" width="1280" height="720" aria-label="Falling paper snow"></canvas></div>
     <div id="openGiftGlow" aria-hidden="true"></div>
     <button id="openGiftNear" type="button" aria-label="Open the Japanese gift"></button><button id="openGift" type="button" aria-label="Click to open box"></button>
@@ -264,12 +273,16 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
 </div>
 <!-- Offline fallback snapshot of motion.yaml. Served copies read the external file. -->
 <script type="text/plain" id="default-yaml"># Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
-# CapyLabo close-up animatic, v44. — wheel-less train, rotating gear, smoke.
+# CapyLabo close-up animatic, v45. — wheel-less train, rotating gear, smoke.
 # Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
 # Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
 # Coordinates are parent-local if parent_id is nonempty.
-version: 44
+version: 45
 preroll_s: 2.8
+# Foreground paper snow. Pose time includes the wheel approach.
+ice_sprites: ["flake_asanoha.webp","flake_interlace.webp","flake_alpine.webp"]
+ice_glints: [[2.4,1,0],[1.8,0.82,60],[3.2,0.78,180]]
+ice_poses: [[[0,410,76,119,-34,43,-19],[0.6,365,151,133,-26,22,-10],[1.2,408,222,165,-16,-14,24],[1.6,436,278,187,-11,-50,14],[1.8,428,300,194,-8,-45,4],[2.2,389,368,207,-3,-22,-11],[2.4,375,420,218,0,2,0],[2.8,350,521,227,12,31,-14],[3.2,339,673,233,24,49,-20],[3.6,392,846,245,32,39,-9],[3.8,415,995,248,39,30,-12]],[[0.6,1040,12,90,32,14,49],[1.2,907,142,121,8,20,77],[1.6,867,211,140,-10,9,28],[1.8,885,259,155,-18,0,0],[2.2,986,355,161,-37,-12,-58],[2.4,1016,399,167,-49,-10,-85],[2.8,963,568,173,-66,-35,-34],[3.2,866,765,180,-83,-44,18],[3.4,823,937,181,-91,-49,29]],[[1.2,634,14,78,2,-48,-10],[1.6,628,102,92,30,-17,15],[1.8,615,150,98,44,14,35],[2.2,634,241,109,79,63,19],[2.4,658,286,111,92,69,2],[2.8,723,389,121,119,32,-12],[3.2,767,509,133,149,2,5],[3.6,720,642,142,184,-48,19],[3.8,674,731,147,199,-63,16],[4.1,610,941,154,234,-47,2]]]
 canvas: [1280, 720]
 duration_s: 33
 rail_y: 470
@@ -1009,7 +1022,7 @@ async function unlock(){
 async function startPlayback(reset=false){
  if(priming)return;
  priming=true;previewRequested=false;setPlaying(false);
- if(reset){position=-motion.preroll_s;t=0;resetOpening();paint()}
+ if(reset){position=-motion.preroll_s;t=0;resetOpening();paintIce();paint()}
  play.disabled=true;play.textContent='Loading…';status.textContent='Preparing the train…';
  const permission=soundEnabled?unlock():Promise.resolve(true);
  const results=await Promise.allSettled([...document.querySelectorAll('.layer img[src]'),...rigImages.values(),...boatImages.values(),...capyPoses,...earPoses].map(i=>i.decode()));
@@ -1224,6 +1237,53 @@ function paintBoat(time){
  if(b.front_rim_polygon?.length){boatFrontCtx.save();boatFrontCtx.beginPath();b.front_rim_polygon.forEach(([px,py],i)=>i?boatFrontCtx.lineTo(x+px*w,top+py*h):boatFrontCtx.moveTo(x+px*w,top+py*h));boatFrontCtx.closePath();boatFrontCtx.clip();boatFrontCtx.drawImage(art,x,top,w,h);boatFrontCtx.restore()}
 }
 setupBoatRig();
+// Poses in 1280 x 720 scene coordinates. Each key is [seconds,x,y,radius,spin,pitch,yaw].
+// Use the same elapsed time as the wheel audio, including the negative scene preroll.
+const iceLayer=document.querySelector('#ice');
+let iceFrame=-1;
+const iceActors=motion.ice_poses.map((keys,i)=>{
+ const body=document.createElement('div'),face=document.createElement('div'),shine=document.createElement('div');
+ body.className='ice-flake';face.className='ice-face';shine.className='ice-shine';
+ const front=new Image();front.alt='';front.src=motion.ice_sprites[i];
+ face.append(front.cloneNode(),front);body.append(face,shine);iceLayer.append(body);
+ return {body,face,shine};
+});
+function paintIce(){
+ const fps=motion.stop_motion_fps||5;
+ const frame=Math.min(Math.ceil(4.2*fps),Math.floor((position+motion.preroll_s)*fps+1e-6));
+ if(iceFrame===frame)return;
+ iceFrame=frame;
+ const time=frame/fps;
+ iceLayer.hidden=time>=4.2;
+ if(iceLayer.hidden)return;
+ for(const [i,{body,face,shine}] of iceActors.entries()){
+  const keys=motion.ice_poses[i],peak=motion.ice_glints[i];
+  body.hidden=time<keys[0][0]||time>=keys[keys.length-1][0];
+  if(body.hidden)continue;
+  let j=0;while(keys[j+1][0]<=time)j++;
+  const a=keys[j],b=keys[j+1],prev=keys[j-1]||a,next=keys[j+2]||b;
+  const span=b[0]-a[0],u=(time-a[0])/span;
+  const [,x,y,r,spin,pitch,yaw]=a.map((v,k)=>{
+   const m=span*(b[k]-prev[k])/(b[0]-prev[0]),n=span*(next[k]-v)/(next[0]-a[0]);
+   return v+(b[k]-v)*u*u*(3-2*u)+u*(1-u)*(m*(1-u)-n*u);
+  });
+  const rad=Math.PI/180,normal=Math.cos(pitch*rad)*Math.cos(yaw*rad);
+  const glint=(i===0&&frame<2 ? .56-frame*.24 : 0)+peak[1]*Math.max(0,1-Math.abs(time-peak[0])/.32);
+  const near=Math.min(1,(time-keys[0][0])/(peak[0]-keys[0][0]));
+  body.style.cssText='left:'+x/12.8+'%;top:'+y/7.2+'%;width:'+r/6.4+'%;opacity:'+(.78+.22*near);
+  face.style.transform='perspective(950px) rotateY('+yaw+'deg) rotateX('+pitch+'deg) rotateZ('+spin+'deg)';
+  face.style.filter='brightness('+(.81+.23*normal+.09*glint)+')';
+  // Follow a gilded point without tilting the flare itself.
+  const tip=(spin+(i===0&&frame<2?180:peak[2]))*rad;
+  const px=.47*Math.sin(tip),py=-.47*Math.cos(tip);
+  shine.style.left=(.5+px*Math.cos(yaw*rad)+py*Math.sin(pitch*rad)*Math.sin(yaw*rad))*100+'%';
+  shine.style.top=(.5+py*Math.cos(pitch*rad))*100+'%';
+  shine.style.opacity=glint;
+  shine.style.transform='translate(-50%,-50%) scale('+(.28+.76*glint)+')';
+ }
+}
+paintIce();
+
 const snowCtx=document.getElementById('snowCanvas').getContext('2d');
 function snowflakes(){const random=seeded(motion.snow_seed??812);return Array.from({length:Math.min(100,motion.snow_count??88)},()=>({x:random()*1280,y:random()*720,r:.8+random()*1.8,v:8+random()*13,drift:3+random()*9,phase:random()*Math.PI*2,opacity:.35+random()*.45}))}
 let flakes=snowflakes();
@@ -1581,7 +1641,7 @@ function setPlaying(v){
 }
 function load(text){
  const config=parseMotion(text);
- if(config.version!==44)return;
+ if(config.version!==45)return;
  motion=config;position=-motion.preroll_s;beats=buildChuffEvents(motion);
  setupLadder();stopMotion=motion.stop_motion_default!==false;stopFPS=motion.stop_motion_fps||5;
  flakes=snowflakes();setupSprites();setupTrainRig();setupBoatRig();paint()
@@ -1599,7 +1659,7 @@ function tick(now){
   const elapsed=runningClock?clockBase+Math.max(0,context.currentTime-clockStart)*playbackRate:null;
   if(t<motion.duration_s){
    position=Math.min(motion.duration_s,elapsed??(position+dt));
-   t=Math.max(0,position);
+   t=Math.max(0,position);paintIce();
    if(t>=1.5&&!lateAssets)preloadOpening();
    if(position<0)paintSnow(sampleTime(position,stopFPS));else paint(false);
   }else if(openStart!==null){openingElapsed=elapsed??(openingElapsed+dt)}

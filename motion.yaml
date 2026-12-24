@@ -1,10 +1,14 @@
 # Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
-# CapyLabo close-up animatic, v44. — wheel-less train, rotating gear, smoke.
+# CapyLabo close-up animatic, v45. — wheel-less train, rotating gear, smoke.
 # Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
 # Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
 # Coordinates are parent-local if parent_id is nonempty.
-version: 44
+version: 45
 preroll_s: 2.8
+# Foreground paper snow. Pose time includes the wheel approach.
+ice_sprites: ["flake_asanoha.webp","flake_interlace.webp","flake_alpine.webp"]
+ice_glints: [[2.4,1,0],[1.8,0.82,60],[3.2,0.78,180]]
+ice_poses: [[[0,410,76,119,-34,43,-19],[0.6,365,151,133,-26,22,-10],[1.2,408,222,165,-16,-14,24],[1.6,436,278,187,-11,-50,14],[1.8,428,300,194,-8,-45,4],[2.2,389,368,207,-3,-22,-11],[2.4,375,420,218,0,2,0],[2.8,350,521,227,12,31,-14],[3.2,339,673,233,24,49,-20],[3.6,392,846,245,32,39,-9],[3.8,415,995,248,39,30,-12]],[[0.6,1040,12,90,32,14,49],[1.2,907,142,121,8,20,77],[1.6,867,211,140,-10,9,28],[1.8,885,259,155,-18,0,0],[2.2,986,355,161,-37,-12,-58],[2.4,1016,399,167,-49,-10,-85],[2.8,963,568,173,-66,-35,-34],[3.2,866,765,180,-83,-44,18],[3.4,823,937,181,-91,-49,29]],[[1.2,634,14,78,2,-48,-10],[1.6,628,102,92,30,-17,15],[1.8,615,150,98,44,14,35],[2.2,634,241,109,79,63,19],[2.4,658,286,111,92,69,2],[2.8,723,389,121,119,32,-12],[3.2,767,509,133,149,2,5],[3.6,720,642,142,184,-48,19],[3.8,674,731,147,199,-63,16],[4.1,610,941,154,234,-47,2]]]
 canvas: [1280, 720]
 duration_s: 33
 rail_y: 470
