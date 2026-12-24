@@ -1,0 +1,370 @@
+# Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
+# CapyLabo close-up animatic, v42. — wheel-less train, rotating gear, smoke.
+# Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
+# Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
+# Coordinates are parent-local if parent_id is nonempty.
+version: 42
+canvas: [1280, 720]
+duration_s: 33
+rail_y: 470
+# Visual time is sampled separately from continuous audio and physical motion.
+stop_motion_default: true
+stop_motion_fps: 5
+stop_motion_fps_range: [2, 8]
+smoke_fps_ratio: 0.6666667
+reflection_fps_ratio: 0.6666667
+registration_jitter_px: 0.35
+lighting_flicker: 0.018
+snow_count: 88
+snow_seed: 812
+# Warm boiler ambience; duck gently below effects and independently of stop-motion FPS.
+ambient_idle_timeout_s: 60
+boiler_ambient_duck_ratio: 0.25
+boiler_ambient_attack_s: 0.14
+boiler_ambient_release_s: 0.65
+# Post-arrival interactivity; separate from autonomous timeline.
+banner_sprite: "paper_banner.png"
+banner_label: "Click to open box"
+banner_fold_s: 3.0
+# Quick reverse fold starts just before the approach ends and overlaps the unwrapping.
+banner_close_s: 0.85
+banner_close_lead_s: 0.35
+banner_start_s: 29.7
+banner_panels: 8
+banner_width: 72
+banner_height: 24
+gift_open_hit_padding: [46, 40]
+# Render boat/lamp canvas at twice logical scene resolution; unfolded banner uses original PNG directly.
+boat_canvas_pixel_ratio: 2
+# Pulse interactive paper edges only while they are actionable.
+action_glow_color: "#ffd477"
+action_glow_period_s: 1.85
+# Iron ladder: x, y, width, height, rung spacing in scene pixels.
+ladder_rect: [625, 455, 26, 205, 15]
+approach_s: 1.45
+unwrap_frame_s: 0.38
+lid_slide_s: 0.13
+lid_sprite: "jubako_lid.png"
+# Position and size in the normalized 640x480 opening sprite coordinate system.
+unwrap_anchor: [320,350,380]
+lid_rect: [130,50,351,195]
+lid_slide_px: 360
+# Fax body and paper use the same 640x480 opening sprite coordinates.
+fax_sprite: "fax_machine.png"
+fax_rect: [143, 20, 344.4, 229.6]
+fax_box_rim_y: 225
+# [center x, outlet y, initial paper width, final paper width, full feed length]
+fax_paper_geometry: [343.08, 91.34, 144.32, 157.44, 209.1]
+fax_page_sprite: "fax_page.png"
+# Normalized page art position; calibrated after the final illustration.
+fax_page_rect: [261.408, 85.764, 163.344, 223.04]
+fax_link_rect: [299.402, 208.62, 112.283, 19.662]
+fax_hit_rect: [278.3, 206.96, 130.38, 23.78]
+fax_delay_s: 0.45
+fax_feed_s: 3.6
+fax_feed_steps: 12
+# Finished sheet detaches from the slot, floats to the right, and triples both dimensions.
+fax_float_delay_s: 0.25
+fax_float_s: 1.75
+fax_float_scale: 3.65854
+fax_float_center: [1040,355]
+# Final scene camera offset bounds (scene pixels), and paper return duration.
+final_view_zoom_limit: 2.6
+# Ear-only hover response for the presentation pose: inward folds exclusively.
+ear_wiggle_fps: 5
+ear_hover_radius: 0.14
+ear_hover_cooldown_s: 0.45
+ear_wiggle_sprites: ["capy_ear_only_01.png","capy_ear_only_02.png","capy_lift_02.png","capy_ear_only_01.png","capy_ear_only_02.png","capy_lift_02.png"]
+# Hold to fast-forward until the fax is fully printed.
+fast_forward_hold_s: 0.35
+fast_forward_rate: 2
+final_view_drag_limit: [38,24]
+fax_return_s: 1.25
+wheel_preview_sound: "wheel_preview.wav"
+wheel_preview_volume: 0.34
+# Keep snowfall moving throughout the approach and final interactive sequence.
+closeup_snow_scale: 2.45
+fax_sound: "fax_feed.wav"
+fax_volume: 0.42
+gift_card_text: "Your personalized Japanese lesson awaits: capylabo.com"
+unwrap_sprites: ["jubako_01.png", "jubako_02.png", "jubako_03.png", "jubako_04.png", "jubako_05.png", "jubako_06.png", "jubako_07.png", "jubako_08.png", "jubako_09.png"]
+gift_url: "https://lang.capylabo.com"
+tracks:
+  train:
+    # Scene anchor = left edge of full train at rail height, not artwork bottom.
+    # Body artwork: latest wheel-less paper-cut train, 2172 x 724 source pixels.
+    # Wheel baseline is calibrated to the new wide open-side cargo cars.
+    size: [891.174, 226.44]
+    color: "#9b3646"
+    sprite: "train.png"
+    source_size: [2172, 724]
+    source_scale: 0.34
+    source_rail_y: 666
+    # Body anchor, cabin opening, wagon decks and chimney in SOURCE image pixels,
+    # relative to top-left of untrimmed train.png. Do not alpha-trim train.png.
+    body_origin: [0, 0]
+    cab_window: [2036.1, 255, 137, 134]
+    # Artwork stretch: wagon source cut x, floor source y, original top, extended top.
+    wagon_stretch: [1497, 483, 160, 194]
+    wagon_horizontal_scale: 1.3
+    # Gold railway lettering on the fixed lower wagon panels (source pixels).
+    wagon_lettering: "capylabo"
+    wagon_letter_positions: [[507.0, 536], [1475.5, 536]]
+    wagon_letter_size: 38
+    wagon_letter_spacing: 9
+    wagon_letter_color: "#d9ba76"
+    wagon_decks: [[100.1, 483, 924.3], [1066.0, 483, 1891.5]]
+    chimney_outlet: [2460.1, 177]
+    # Wheel = [id, sprite, source_center_x, source_center_y, source_radius,
+    #          crankpin_radius_fraction, initial_angle_deg].
+    # Each center_y + radius = source_rail_y. Paint wheels over the front
+    # chassis/splashers, then paint the connecting rod over the driving wheels.
+    # For a rightward train, angle_rad = traveled_scene_distance / scene_radius.
+    # The two large wheels share phase and rotate clockwise (screen y grows down).
+    wheels: [["rear_wagon_left", "wheel_small.png", 217.1, 600, 66, 0, 0], ["rear_wagon_right", "wheel_small.png", 806.0, 600, 66, 0, 0], ["front_wagon_left", "wheel_small.png", 1183.0, 600, 66, 0, 0], ["front_wagon_right", "wheel_small.png", 1770.6, 600, 66, 0, 0], ["driver_rear", "wheel_large.png", 2145.1, 578, 88, 0.66, 0], ["driver_front", "wheel_large.png", 2329.1, 578, 88, 0.66, 0], ["leading", "wheel_small.png", 2509.1, 609, 57, 0, 0]]
+    # Rod: pair of wheel IDs and normalized endpoint centers in the trimmed
+    # connecting_rod.png asset. Both crankpins have equal angular phase.
+    # Rod art must scale so bearing centers land exactly on moving crankpins.
+    connecting_rods: [["connecting_rod.png","driver_rear","driver_front",[0.12,0.5],[0.88,0.5]]]
+    # Smoke starts at the chimney world location at the instant of emission.
+    # Once emitted, puffs rise in world space and do NOT remain train children.
+    smoke_sprites: ["smoke_01.png","smoke_02.png","smoke_03.png","smoke_04.png","smoke_05.png","smoke_06.png"]
+    smoke_stage_age_fraction: [0,0.12,0.28,0.48,0.70,0.88]
+    smoke_stage_width_px: [11,17,25,33,39,44]
+    smoke_emit_interval_s: 0.43
+    smoke_lifetime_s: 2.8
+    # World-space movement in scene px/s (x,y), gentle backward drift and rise.
+    smoke_velocity: [-29,-24]
+    # [initial opacity, full opacity time fraction, fade begins, final opacity].
+    smoke_opacity: [0.45,0.12,0.48,0]
+    smoke_rotation_jitter_deg: 9
+    smoke_scale_jitter: 0.12
+    smoke_seed: 729
+    # Exhaust beat distance is 2*pi*driver_radius / beats_per_revolution.
+    chuff_samples: ["chuff_01.wav","chuff_02.wav","chuff_03.wav","chuff_04.wav"]
+    chuff_beats_per_revolution: 4
+    chuff_driver: "driver_rear"
+    chuff_volume: 0.34
+    keyframes:
+      # Entire locomotive and wagons offscreen while whistle begins.
+      - [0,-910,470,1,"hold",""]
+      - [1.1,-910,470,1,"brake_approach",""]
+      - [9.85,273.22086,470,1,"ease_out",""]
+      # Front bumper remains near x=1170, towards the right edge.
+      - [10,279.306,470,1,"hold",""]
+      - [33,279.306,470,1,"hold",""]
+  boat:
+    size: [100, 55]
+    color: "#835436"
+    sprite: "boat.png"
+    oar_sprite: "oar.png"
+    lamp_head_sprite: "lamp_head.png"
+    lamp_foot_sprite: "lamp_foot.png"
+    # Lamp post: horizontal anchor, base local y, height.
+    lamp_mount: [23, -40, 47]
+    # Banner hinges around the lamp shaft, measured upward from the base.
+    # The compressed paper accordion IS the entire shaft between the housing and socket.
+    lamp_head_fraction: 0.390173
+    lamp_foot_fraction: 0.118497
+    # Boat local coordinates relative to bottom-left, before depth scaling.
+    # Rowlocks are aligned to the two paper U-shaped fittings in boat.png.
+    oar_locks: [[11.4,-37.7],[88.4,-37.7]]
+    oar_length: 65
+    oar_pivot_fraction: 0.30
+    # Right oar swings down/away; left oar uses the mirrored transform.
+    stroke_period_s: 1.4
+    stroke_angle_deg: [12,18]
+    stroke_times: [20.2, 24.4]
+    # Two omitted rowing cycles; hold the seated rower during unpowered glide.
+    coast_end_s: 27.2
+    stroke_ramp_s: 0.45
+    # Foreground rim cutout polygon in normalized boat image coordinates.
+    front_rim_polygon: [[0,0.47],[0.075,0.47],[0.18,0.53],[0.28,0.58],[0.5,0.648],[0.72,0.58],[0.82,0.53],[0.925,0.47],[1,0.47],[1,1],[0,1]]
+    rower_sprite: "capy_row.png"
+    # Left/right grip centers and common vertical grip height in seated art.
+    rower_grips: [0.085,0.915,0.59]
+    rower_size_ratio: 0.96
+    keyframes:
+      - [0,590,675,1,"hold",""]
+      # Preserve the original acceleration until the midpoint; then a
+      # continuous-velocity eased glide after the last of three strokes.
+      - [20.2,590,675,1,"ease_in_out",""]
+      - [27.2,365,850,5.4,"hold",""]
+      - [33,365,850,5.4,"hold",""]
+  capybara:
+    size: [44, 66]
+    color: "#dfae66"
+    pose_sprites: ["capy_cab.png","capy_walk_01.png","capy_walk_02.png","capy_climb_01.png","capy_climb_02.png","capy_present.png","capy_row.png","capy_lift_01.png","capy_lift_02.png"]
+    walk_step_px: 13
+    climb_step_px: 12
+    lift_pose_times: [28.0,28.65]
+    pickup_pose_times: [15.35,15.6,16.0153]
+    pose_times: [13.21,18.3,20.01]
+    cab_reaction: [[0,0,0,0],[9.85,0,0,0],[10,4.5,1.2,6],[10.2,3.2,1.8,4],[10.4,-2.1,0.6,-3],[10.6,0.9,0,1.3],[10.8,0,0,0],[33,0,0,0]]
+    keyframes:
+      # The conductor braces during braking and waits in the cab until the parcels settle.
+      - [0,693.694,-65,1,"hold","train"]
+      - [13.2,693.694,-65,1,"hold","train"]
+      - [13.21,973,405,1,"ease_out",""]
+      - [13.55,939,375,1,"ease_in",""]
+      - [13.95,906,408,1,"linear",""]
+      # Traverse the two low cargo decks towards the Japanese parcel.
+      - [14.3,880,404,1,"linear",""]
+      - [14.65,854,404,1,"linear",""]
+      - [15.0,837,382,1,"linear",""]
+      - [15.6,795.2807,362.0786,1,"hold",""]
+      - [16.0,795.2807,362.0786,1,"linear",""]
+      # Descend from rear wagon, then walk to existing pier/rope.
+      - [16.5367,752,405,1,"ease_in_out",""]
+      - [17.3033,645.0,470.0,1,"linear",""]
+      - [17.84,606.0,466.0,1,"linear",""]
+      - [18.3,625,470,1,"linear",""]
+      # Descend along central pier.
+      - [20,625,637,1,"hold",""]
+      - [20.01,35,-38,1,"ease_in_out","boat"]
+      - [20.2,25,-22,1,"hold","boat"]
+      - [27.2,25,-22,1,"ease_out","boat"]
+      - [27.65,28,-27,1,"hold","boat"]
+      - [28.25,28,-27,1,"ease_out","boat"]
+      - [28.5,28,-30,1,"ease_in_out","boat"]
+      - [28.9,28,-27,1,"hold","boat"]
+      - [33,28,-27,1,"hold","boat"]
+  # Front wagon: Nepal stands by the right end, Cameroon slides until it contacts Nepal; Japan rides Cameroon.
+  # Rear wagon: horizontal Telugu and Arabic support Hindi and Mandarin.
+  # support_contacts = [left gift, top-edge fraction, right gift, top-edge fraction, center fraction].
+  # Contact outlines sample the opaque PNG silhouette as normalized [x,y] points.
+  # Telugu omits the soft decorative end knot from its load-bearing body.
+  # brake_slide = [time, horizontal offset]; base offsets act together.
+  # contact_mount = [support gift, unrotated x offset, resting rotation].
+  # mount_slide and mount_rock are clamped local keyframes: displacement and rotation after contact.
+  gift_cantonese:
+    size: [76, 25.175]
+    color: "#c93631"
+    sprite: "gift_cantonese.png"
+    sprite_bounds: [33, 94, 1914, 634, 1983, 793]
+    rattle: [9.85, 10.6, 0.8, 0, 1.5, 1, 1.2, -1.4]
+    contact_outline: [[0.0,0.1057],[0.0209,0.0599],[0.0418,0.0142],[0.0627,0.0],[0.0831,0.0],[0.104,0.0],[0.1249,0.0],[0.1458,0.0],[0.1667,0.0],[0.1876,0.0],[0.2085,0.0],[0.2288,0.0],[0.2497,0.0],[0.2706,0.0],[0.2915,0.0],[0.3124,0.0],[0.3333,0.0],[0.3542,0.0],[0.3746,0.0],[0.3955,0.0],[0.4164,0.0],[0.4373,0.0],[0.4582,0.0],[0.4791,0.0],[0.5,0.0],[0.5204,0.0],[0.5413,0.0],[0.5622,0.0],[0.5831,0.0],[0.604,0.0],[0.6249,0.0],[0.6452,0.0],[0.6661,0.0],[0.687,0.0],[0.7079,0.0],[0.7288,0.0],[0.7497,0.0],[0.7706,0.0],[0.791,0.0],[0.8119,0.0],[0.8328,0.0],[0.8537,0.0],[0.8746,0.0],[0.8955,0.0],[0.9164,0.0],[0.9368,0.0],[0.9577,0.0158],[0.9786,0.0599],[0.9995,0.123],[0.9995,0.2366],[0.9786,0.8896],[0.9577,0.9448],[0.9368,0.9937],[0.9164,0.9953],[0.8955,0.9953],[0.8746,0.9953],[0.8537,0.9953],[0.8328,0.9953],[0.8119,0.9953],[0.791,0.9953],[0.7706,0.9953],[0.7497,0.9953],[0.7288,0.9953],[0.7079,0.9937],[0.687,0.9953],[0.6661,0.9953],[0.6452,0.9953],[0.6249,0.9953],[0.604,0.9953],[0.5831,0.9953],[0.5622,0.9953],[0.5413,0.9953],[0.5204,0.9953],[0.5,0.9953],[0.4791,0.9953],[0.4582,0.9953],[0.4373,0.9953],[0.4164,0.9953],[0.3955,0.9937],[0.3746,0.9953],[0.3542,0.9937],[0.3333,0.9953],[0.3124,0.9953],[0.2915,0.9953],[0.2706,0.9937],[0.2497,0.9953],[0.2288,0.9937],[0.2085,0.9968],[0.1876,1.0],[0.1667,1.0],[0.1458,1.0],[0.1249,0.9953],[0.104,0.9937],[0.0831,0.9953],[0.0627,0.9937],[0.0418,0.9448],[0.0209,0.8896],[0.0,0.2397]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,370,-62.22,1,"hold","train"]
+      - [33,370,-62.22,1,"hold","train"]
+  gift_spanish:
+    size: [123, 44.5638]
+    color: "#a95031"
+    sprite: "gift_spanish.png"
+    sprite_bounds: [15, 58, 1914, 702, 1944, 809]
+    rattle: [9.85, 10.6, 0.6, 0, 1.5, 1, 1.2, -1.3]
+    contact_outline: [[0.0,0.2863],[0.0209,0.2293],[0.0418,0.0114],[0.0627,0.0114],[0.0831,0.0114],[0.104,0.0014],[0.1249,0.0014],[0.1458,0.0114],[0.1667,0.0114],[0.1876,0.0114],[0.2085,0.0114],[0.2288,0.0114],[0.2497,0.0114],[0.2706,0.0114],[0.2915,0.0114],[0.3124,0.0114],[0.3333,0.0114],[0.3542,0.0114],[0.3746,0.0114],[0.3955,0.0114],[0.4164,0.0114],[0.4373,0.0114],[0.4582,0.0114],[0.4791,0.01],[0.5,0.01],[0.5204,0.0114],[0.5413,0.0114],[0.5622,0.0114],[0.5831,0.0114],[0.604,0.0114],[0.6249,0.0114],[0.6452,0.0114],[0.6661,0.0114],[0.687,0.0114],[0.7079,0.0114],[0.7288,0.0114],[0.7497,0.0014],[0.7706,0.0],[0.791,0.01],[0.8119,0.0114],[0.8328,0.01],[0.8537,0.0114],[0.8746,0.0014],[0.8955,0.0],[0.9164,0.01],[0.9368,0.0114],[0.9577,0.0114],[0.9786,0.2279],[0.9995,0.2821],[0.9995,0.3276],[0.9786,0.3818],[0.9577,0.9915],[0.9368,0.9915],[0.9164,0.9915],[0.8955,1.0],[0.8746,0.9986],[0.8537,0.9915],[0.8328,0.9915],[0.8119,0.9915],[0.791,0.9915],[0.7706,1.0],[0.7497,1.0],[0.7288,0.9915],[0.7079,0.9915],[0.687,0.9915],[0.6661,0.9915],[0.6452,0.9915],[0.6249,0.9915],[0.604,0.9915],[0.5831,0.9915],[0.5622,0.9915],[0.5413,0.9915],[0.5204,0.9915],[0.5,0.9915],[0.4791,0.9915],[0.4582,0.9915],[0.4373,0.9915],[0.4164,0.9915],[0.3955,0.9915],[0.3746,0.9915],[0.3542,0.9915],[0.3333,0.9915],[0.3124,0.9915],[0.2915,0.9915],[0.2706,0.9915],[0.2497,0.9915],[0.2288,0.9915],[0.2085,0.9915],[0.1876,0.9915],[0.1667,0.9915],[0.1458,0.9915],[0.1249,0.9986],[0.104,1.0],[0.0831,0.9915],[0.0627,0.9915],[0.0418,0.9915],[0.0209,0.3818],[0.0,0.3063]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,446,-62.22,1,"hold","train"]
+      - [33,446,-62.22,1,"hold","train"]
+  gift_german:
+    size: [66, 25.871]
+    color: "#cbb779"
+    sprite: "gift_german.png"
+    sprite_bounds: [217, 17, 1740, 682, 2172, 724]
+    rattle: [9.85, 10.6, 1.0, 0, 1.5, 1, 1.2, -1.2]
+    contact_outline: [[0.0,0.0821],[0.0207,0.044],[0.0414,0.0249],[0.0626,0.0117],[0.0833,0.0132],[0.104,0.0117],[0.1247,0.0073],[0.146,0.0],[0.1667,0.0103],[0.1874,0.0132],[0.208,0.0073],[0.2293,0.0235],[0.25,0.0073],[0.2707,0.0059],[0.2914,0.0117],[0.3121,0.0132],[0.3333,0.0132],[0.354,0.0249],[0.3747,0.0249],[0.3954,0.0249],[0.4167,0.0249],[0.4374,0.0249],[0.458,0.0249],[0.4787,0.0249],[0.4994,0.0249],[0.5207,0.0249],[0.5414,0.0249],[0.5621,0.0249],[0.5828,0.0249],[0.604,0.0249],[0.6247,0.0249],[0.6454,0.0249],[0.6661,0.0249],[0.6874,0.0249],[0.708,0.0249],[0.7287,0.0249],[0.7494,0.0249],[0.7701,0.0249],[0.7914,0.0249],[0.8121,0.0249],[0.8328,0.0249],[0.8534,0.0249],[0.8747,0.0249],[0.8954,0.0249],[0.9161,0.0249],[0.9368,0.0249],[0.958,0.0249],[0.9787,0.0455],[0.9994,0.0865],[0.9994,0.9839],[0.9787,0.9927],[0.958,0.9927],[0.9368,0.9927],[0.9161,0.9927],[0.8954,0.9927],[0.8747,0.9927],[0.8534,0.9927],[0.8328,0.9927],[0.8121,0.9927],[0.7914,0.9927],[0.7701,0.9927],[0.7494,0.9927],[0.7287,0.9927],[0.708,0.9941],[0.6874,0.9927],[0.6661,0.9927],[0.6454,0.9927],[0.6247,0.9941],[0.604,0.9927],[0.5828,0.9927],[0.5621,0.9927],[0.5414,0.9927],[0.5207,0.9927],[0.4994,0.9941],[0.4787,0.9927],[0.458,0.9927],[0.4374,0.9927],[0.4167,0.9941],[0.3954,0.9927],[0.3747,0.9941],[0.354,0.9941],[0.3333,0.9941],[0.3121,0.9941],[0.2914,0.9941],[0.2707,0.9941],[0.25,0.9927],[0.2293,0.9927],[0.208,1.0],[0.1874,1.0],[0.1667,0.9927],[0.146,0.9927],[0.1247,0.9927],[0.104,0.9927],[0.0833,0.9927],[0.0626,0.9927],[0.0414,0.9927],[0.0207,0.9927],[0.0,0.937]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,569,-62.22,1,"hold","train"]
+      - [33,569,-62.22,1,"hold","train"]
+  gift_nepali:
+    size: [118, 31.53]
+    color: "#c8a86b"
+    sprite: "gift_nepali.png"
+    sprite_bounds: [46, 106, 2080, 488, 2172, 724]
+    contact_outline: [[0.0,0.1967],[0.0154,0.1414],[0.0312,0.1414],[0.0466,0.1414],[0.0625,0.1414],[0.0779,0.1414],[0.0938,0.1414],[0.1091,0.1393],[0.125,0.1393],[0.1404,0.1332],[0.1562,0.1352],[0.1716,0.1332],[0.1875,0.1332],[0.2029,0.1352],[0.2188,0.1393],[0.2341,0.1393],[0.25,0.1393],[0.2654,0.1393],[0.2812,0.1393],[0.2966,0.1393],[0.3125,0.1393],[0.3279,0.1393],[0.3438,0.1393],[0.3591,0.1393],[0.375,0.1393],[0.3904,0.1393],[0.4062,0.1393],[0.4216,0.1393],[0.4375,0.1393],[0.4529,0.1393],[0.4688,0.0717],[0.4841,0.0082],[0.5,0.0041],[0.5154,0.002],[0.5308,0.0574],[0.5466,0.1393],[0.562,0.1393],[0.5779,0.1393],[0.5933,0.1393],[0.6091,0.1393],[0.6245,0.1393],[0.6404,0.1393],[0.6558,0.1393],[0.6716,0.1393],[0.687,0.1393],[0.7029,0.1393],[0.7183,0.1393],[0.7341,0.1393],[0.7495,0.1393],[0.7654,0.1393],[0.7808,0.1393],[0.7966,0.1332],[0.812,0.1352],[0.8279,0.1332],[0.8433,0.1332],[0.8591,0.1332],[0.8745,0.1393],[0.8904,0.1393],[0.9058,0.1393],[0.9216,0.1414],[0.937,0.1414],[0.9529,0.1414],[0.9683,0.1414],[0.9841,0.1414],[0.9995,0.1762],[0.9995,0.9508],[0.9841,0.9775],[0.9683,0.9775],[0.9529,0.9775],[0.937,0.9775],[0.9216,0.9775],[0.9058,0.9775],[0.8904,0.9775],[0.8745,0.9775],[0.8591,0.9836],[0.8433,0.9836],[0.8279,0.9857],[0.812,0.9857],[0.7966,0.9857],[0.7808,0.9775],[0.7654,0.9775],[0.7495,0.9775],[0.7341,0.9775],[0.7183,0.9775],[0.7029,0.9775],[0.687,0.9775],[0.6716,0.9775],[0.6558,0.9775],[0.6404,0.9775],[0.6245,0.9775],[0.6091,0.9775],[0.5933,0.9775],[0.5779,0.9775],[0.562,0.9775],[0.5466,0.9775],[0.5308,0.9775],[0.5154,0.9775],[0.5,0.998],[0.4841,0.9775],[0.4688,0.9775],[0.4529,0.9775],[0.4375,0.9775],[0.4216,0.9775],[0.4062,0.9775],[0.3904,0.9775],[0.375,0.9775],[0.3591,0.9775],[0.3438,0.9775],[0.3279,0.9775],[0.3125,0.9775],[0.2966,0.9775],[0.2812,0.9775],[0.2654,0.9775],[0.25,0.9775],[0.2341,0.9775],[0.2188,0.9775],[0.2029,0.9836],[0.1875,0.9836],[0.1716,0.9857],[0.1562,0.9836],[0.1404,0.9836],[0.125,0.9775],[0.1091,0.9775],[0.0938,0.9775],[0.0779,0.9775],[0.0625,0.9775],[0.0466,0.9775],[0.0312,0.9775],[0.0154,0.9775],[0.0,0.2131]]
+    contact_mount: ["gift_german",7.2954,-90]
+    keyframes:
+      - [0,579,-87.9,1,"hold","train"]
+      - [33,579,-87.9,1,"hold","train"]
+  gift_arabic:
+    size: [108, 32.83]
+    color: "#b85b36"
+    sprite: "gift_arabic.png"
+    sprite_bounds: [35, 46, 2102, 639, 2172, 724]
+    rattle: [9.85, 12.25, 0.9, 0, 2.4, 0.8, 1.3, -1.2]
+    keyframes:
+      - [0,164,-62.22,1,"hold","train"]
+      - [33,164,-62.22,1,"hold","train"]
+  gift_telugu:
+    size: [114, 29.526]
+    color: "#c59c5d"
+    sprite: "gift_telugu.png"
+    sprite_bounds: [25, 87, 2131, 552, 2172, 724]
+    contact_outline: [[0.0,0.3315],[0.0174,0.2554],[0.0352,0.2246],[0.0526,0.1975],[0.0699,0.1721],[0.0873,0.1504],[0.1051,0.1322],[0.1225,0.1159],[0.1398,0.1014],[0.1572,0.087],[0.175,0.0743],[0.1924,0.0652],[0.2098,0.058],[0.2276,0.0525],[0.245,0.0471],[0.2623,0.0435],[0.2797,0.0362],[0.2975,0.0308],[0.3149,0.0236],[0.3322,0.0181],[0.3496,0.0127],[0.3674,0.0091],[0.3848,0.0054],[0.4022,0.0018],[0.42,0.0],[0.4374,0.0],[0.4547,0.0018],[0.4721,0.0036],[0.4899,0.0054],[0.5073,0.0109],[0.5246,0.0163],[0.5425,0.0217],[0.5598,0.0326],[0.5772,0.0417],[0.5946,0.0507],[0.6124,0.0598],[0.6298,0.0688],[0.6471,0.0779],[0.6645,0.0888],[0.6823,0.0978],[0.6997,0.1087],[0.717,0.1214],[0.7349,0.1341],[0.7522,0.1486],[0.7696,0.163],[0.787,0.1812],[0.8048,0.2029],[0.8221,0.2264],[0.8395,0.2591],[0.8395,0.7754],[0.8221,0.8098],[0.8048,0.8297],[0.787,0.846],[0.7696,0.8605],[0.7522,0.8768],[0.7349,0.8895],[0.717,0.9004],[0.6997,0.913],[0.6823,0.9221],[0.6645,0.933],[0.6471,0.942],[0.6298,0.9493],[0.6124,0.9565],[0.5946,0.9656],[0.5772,0.971],[0.5598,0.9783],[0.5425,0.9837],[0.5246,0.9873],[0.5073,0.9928],[0.4899,0.9946],[0.4721,0.9982],[0.4547,0.9982],[0.4374,1.0],[0.42,1.0],[0.4022,1.0],[0.3848,0.9982],[0.3674,0.9964],[0.3496,0.9928],[0.3322,0.9909],[0.3149,0.9873],[0.2975,0.9819],[0.2797,0.9764],[0.2623,0.971],[0.245,0.9656],[0.2276,0.9565],[0.2098,0.9493],[0.1924,0.942],[0.175,0.9312],[0.1572,0.9203],[0.1398,0.9094],[0.1225,0.8967],[0.1051,0.8841],[0.0873,0.8696],[0.0699,0.8533],[0.0526,0.8351],[0.0352,0.817],[0.0174,0.7935],[0.0,0.6286]]
+    rattle: [9.85,12.25,0.7,0,2,0.8,1.25,-1.2]
+    keyframes:
+      - [0,50,-62.22,1,"hold","train"]
+      - [33,50,-62.22,1,"hold","train"]
+  gift_cameroon:
+    size: [112, 36.32]
+    color: "#253f67"
+    sprite: "gift_cameroon.png"
+    sprite_bounds: [185, 124, 1665, 540, 2037, 772]
+    contact_outline: [[0.021,0.1111],[0.0414,0.0611],[0.0625,0.0352],[0.0835,0.0315],[0.1039,0.0259],[0.1249,0.0259],[0.1459,0.0259],[0.1664,0.0259],[0.1874,0.0259],[0.2084,0.0259],[0.2288,0.0222],[0.2498,0.0204],[0.2709,0.0222],[0.2913,0.0204],[0.3123,0.0204],[0.3333,0.0222],[0.3538,0.0259],[0.3748,0.0259],[0.3958,0.0259],[0.4162,0.0278],[0.4372,0.0296],[0.4583,0.0296],[0.4787,0.0296],[0.4997,0.0315],[0.5207,0.0296],[0.5411,0.0278],[0.5622,0.0278],[0.5832,0.0019],[0.6036,0.0037],[0.6246,0.0278],[0.6456,0.0296],[0.6661,0.0278],[0.6871,0.0259],[0.7081,0.0296],[0.7285,0.0278],[0.7495,0.0278],[0.7706,0.0259],[0.791,0.0259],[0.812,0.0259],[0.833,0.0241],[0.8535,0.0241],[0.8745,0.0278],[0.8955,0.0296],[0.9159,0.0296],[0.9369,0.0333],[0.958,0.0556],[0.9784,0.0963],[0.9994,0.263],[0.9994,0.2667],[0.9784,0.9796],[0.958,0.9852],[0.9369,0.9889],[0.9159,0.987],[0.8955,0.9889],[0.8745,0.9889],[0.8535,0.987],[0.833,0.9852],[0.812,0.9889],[0.791,0.9889],[0.7706,0.9852],[0.7495,0.9889],[0.7285,0.987],[0.7081,0.9852],[0.6871,0.987],[0.6661,0.987],[0.6456,0.9889],[0.6246,0.987],[0.6036,0.9926],[0.5832,0.9981],[0.5622,0.987],[0.5411,0.987],[0.5207,0.9889],[0.4997,0.987],[0.4787,0.987],[0.4583,0.987],[0.4372,0.9889],[0.4162,0.9889],[0.3958,0.9889],[0.3748,0.987],[0.3538,0.987],[0.3333,0.9889],[0.3123,0.9889],[0.2913,0.987],[0.2709,0.9889],[0.2498,0.987],[0.2288,0.9889],[0.2084,0.9889],[0.1874,0.9889],[0.1664,0.987],[0.1459,0.9889],[0.1249,0.987],[0.1039,0.9907],[0.0835,0.9889],[0.0625,0.9907],[0.0414,0.9889],[0.021,0.9778]]
+    contact_mount: ["gift_spanish",5.5,0]
+    mount_stop: "gift_nepali"
+    mount_velocity: [[9.85,0],[10,49.9613376],[11.1,49.9613376]]
+    keyframes:
+      - [0,513.0,-106.7838,1,"hold","train"]
+      - [33,513.0,-106.7838,1,"hold","train"]
+  gift_hindi:
+    size: [78, 52.0]
+    color: "#c5a16d"
+    sprite: "gift_hindi.png"
+    rattle: [9.85, 12.25, 0, 0, 9, 0.75, 1, -1.4]
+    rest_angle: 4
+    contact_outline: [[0.0417,0.0869],[0.0625,0.0625],[0.0833,0.0654],[0.1042,0.0664],[0.125,0.0654],[0.1458,0.0645],[0.1667,0.0664],[0.1875,0.0664],[0.2083,0.0645],[0.2292,0.0625],[0.25,0.0635],[0.2708,0.0645],[0.2917,0.0645],[0.3125,0.0635],[0.3333,0.0635],[0.3542,0.0635],[0.375,0.0645],[0.3958,0.0664],[0.4167,0.0635],[0.4375,0.0645],[0.4583,0.0674],[0.4792,0.0654],[0.5,0.0537],[0.5202,0.0664],[0.541,0.0664],[0.5618,0.0635],[0.5827,0.0625],[0.6035,0.0625],[0.6243,0.0635],[0.6452,0.0605],[0.666,0.0635],[0.6868,0.0615],[0.7077,0.0635],[0.7285,0.0625],[0.7493,0.0625],[0.7702,0.0625],[0.791,0.0635],[0.8118,0.0625],[0.8327,0.0625],[0.8535,0.0635],[0.8743,0.0635],[0.8952,0.0654],[0.916,0.0674],[0.9368,0.0674],[0.9577,0.085],[0.9577,0.9248],[0.9368,0.9287],[0.916,0.9268],[0.8952,0.9277],[0.8743,0.9287],[0.8535,0.9297],[0.8327,0.9287],[0.8118,0.9277],[0.791,0.9277],[0.7702,0.9277],[0.7493,0.9277],[0.7285,0.9287],[0.7077,0.9277],[0.6868,0.9277],[0.666,0.9277],[0.6452,0.9287],[0.6243,0.9277],[0.6035,0.9287],[0.5827,0.9287],[0.5618,0.9297],[0.541,0.9287],[0.5202,0.9297],[0.5,0.9395],[0.4792,0.9277],[0.4583,0.9287],[0.4375,0.9287],[0.4167,0.9277],[0.3958,0.9277],[0.375,0.9268],[0.3542,0.9268],[0.3333,0.9268],[0.3125,0.9277],[0.2917,0.9287],[0.2708,0.9287],[0.25,0.9277],[0.2292,0.9277],[0.2083,0.9287],[0.1875,0.9277],[0.1667,0.9277],[0.1458,0.9277],[0.125,0.9277],[0.1042,0.9287],[0.0833,0.9287],[0.0625,0.9297],[0.0417,0.9258]]
+    contour_contact: true
+    support_contacts: ["gift_telugu",0.31,"gift_telugu",0.98,0.5]
+    keyframes:
+      - [0,87.11,-93.75,1,"hold","train"]
+      - [33,87.11,-93.75,1,"hold","train"]
+  gift_mandarin:
+    size: [51, 91.8]
+    color: "#d7ac57"
+    sprite: "gift_mandarin.png"
+    rattle: [9.85, 12.25, 0, 0, 36, 0.75, 0.85, -1.35]
+    rest_angle: -3
+    reverse_rock_ratio: 0.35
+    support_contacts: ["gift_arabic", 0.03, "gift_arabic", 0.5, 0.5]
+    keyframes:
+      - [0,171.12,-95.05,1,"hold","train"]
+      - [33,171.12,-95.05,1,"hold","train"]
+  gift:
+    sprite: "gift_japanese.png"
+    size: [82, 67.61]
+    color: "#234b80"
+    contact_outline: [[0.0,0.5802],[0.0204,0.3272],[0.0407,0.2809],[0.0611,0.2377],[0.084,0.1975],[0.1043,0.1728],[0.1247,0.1605],[0.145,0.1481],[0.1654,0.142],[0.1883,0.1358],[0.2087,0.1358],[0.229,0.1327],[0.2494,0.1327],[0.2697,0.1327],[0.2901,0.1327],[0.3104,0.1389],[0.3333,0.142],[0.3537,0.1481],[0.374,0.1574],[0.3944,0.1667],[0.4148,0.1358],[0.4377,0.1142],[0.458,0.108],[0.4784,0.108],[0.4987,0.1111],[0.5191,0.1142],[0.5394,0.1173],[0.5598,0.071],[0.5827,0.0432],[0.6031,0.0247],[0.6234,0.0123],[0.6438,0.0062],[0.6641,0.0031],[0.687,0.0031],[0.7074,0.0031],[0.7277,0.0093],[0.7481,0.0123],[0.7684,0.0185],[0.7888,0.0216],[0.8092,0.0278],[0.8321,0.0309],[0.8524,0.0309],[0.8728,0.216],[0.8931,0.2222],[0.9135,0.2315],[0.9364,0.25],[0.9567,0.287],[0.9771,0.358],[0.9975,0.4537],[0.9975,0.6512],[0.9771,0.7315],[0.9567,0.966],[0.9364,0.9877],[0.9135,0.9938],[0.8931,0.9969],[0.8728,0.9969],[0.8524,0.9969],[0.8321,0.9969],[0.8092,1.0],[0.7888,0.9969],[0.7684,0.9938],[0.7481,0.9907],[0.7277,0.9907],[0.7074,0.9907],[0.687,0.9907],[0.6641,0.9877],[0.6438,0.9877],[0.6234,0.9877],[0.6031,0.9877],[0.5827,0.9877],[0.5598,0.9846],[0.5394,0.9846],[0.5191,0.9846],[0.4987,0.9846],[0.4784,0.9846],[0.458,0.9877],[0.4377,0.9938],[0.4148,0.9877],[0.3944,0.9907],[0.374,0.9877],[0.3537,0.9877],[0.3333,0.9877],[0.3104,0.9877],[0.2901,0.9907],[0.2697,0.9877],[0.2494,0.9907],[0.229,0.9877],[0.2087,0.9907],[0.1883,0.9938],[0.1654,0.9938],[0.145,0.9938],[0.1247,0.9938],[0.1043,0.9907],[0.084,0.9877],[0.0611,0.9846],[0.0407,0.9691],[0.0204,0.7963],[0.0,0.7654]]
+    carry_angle: [15.6,16,0]
+    contact_mount: ["gift_cameroon",-4.5,0]
+    mount_rock: [[0,0],[10.83,0],[11,4.0552],[11.2,11.8276],[11.4,14.7],[11.6,8.7862],[11.8,-2.3655],[12,2.3655],[12.2,-1.0138],[12.45,0],[33,0]]
+    keyframes:
+      - [0,447,-141.9214,1,"hold","train"]
+      - [15.59,496.9747,-141.9214,1,"hold","train"]
+      - [15.6,-19,-34,1,"ease_out","capybara"]
+      - [16.0,-11,-21,0.487805,"hold","capybara"]
+      - [17.288,-11,-21,0.487805,"linear","capybara"]
+      - [17.3187,29,-21,0.487805,"hold","capybara"]
+      - [18.2847,29,-21,0.487805,"linear","capybara"]
+      - [18.31,-11,-24,0.487805,"hold","capybara"]
+      - [20.0,-11,-24,0.487805,"linear","capybara"]
+      - [20.02,24,-62,0.487805,"ease_in_out","boat"]
+      - [20.2,64,-19,0.324878,"hold","boat"]
+      - [27.2,64,-19,0.324878,"ease_out","boat"]
+      - [27.9,33,-32,0.377561,"hold","boat"]
+      - [27.91,6.5,-5,0.377561,"hold","capybara"]
+      - [28.25,6.5,-5,0.377561,"ease_in_out","capybara"]
+      - [28.5,6,-12,0.390732,"ease_out","capybara"]
+      - [28.85,5.8,-15,0.395122,"hold","capybara"]
+      - [33,5.8,-15,0.395122,"hold","capybara"]
+audio:
+  boiler: ["boiler.wav", 0, 33, 0.30, true]
+  # Whistle starts before the locomotive is in view and overlaps its entrance.
+  whistle: ["whistle.wav", 0.3, 2.3, 0.65, false]
+  # Wooden cargo bed and couplings creak as the train settles.
+  creak: ["creak.wav", 9.85, 11.25, 0.48, false]
+  water: ["water.wav", 20.2, 33, 0.48, true]
