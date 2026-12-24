@@ -3,10 +3,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="script" href="card_audio.js" fetchpriority="high">
+<link rel="preload" as="script" href="card_audio_v44.js" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="./favicon.png">
-<title>CapyLabo — Papercut boat animatic — v43</title>
+<title>CapyLabo — Papercut boat animatic — v44</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
@@ -264,11 +264,11 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
 </div>
 <!-- Offline fallback snapshot of motion.yaml. Served copies read the external file. -->
 <script type="text/plain" id="default-yaml"># Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
-# CapyLabo close-up animatic, v43. — wheel-less train, rotating gear, smoke.
+# CapyLabo close-up animatic, v44. — wheel-less train, rotating gear, smoke.
 # Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
 # Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
 # Coordinates are parent-local if parent_id is nonempty.
-version: 43
+version: 44
 preroll_s: 2.8
 canvas: [1280, 720]
 duration_s: 33
@@ -412,7 +412,7 @@ tracks:
     chuff_driver: "driver_rear"
     chuff_volume: 0.34
     keyframes:
-      # Entire locomotive and wagons offscreen while whistle begins.
+      # Entire locomotive and wagons offscreen while the wheels approach.
       - [0,-910,470,1,"hold",""]
       - [1.1,-910,470,1,"brake_approach",""]
       - [9.85,273.22086,470,1,"ease_out",""]
@@ -629,13 +629,13 @@ tracks:
       - [33,5.8,-15,0.395122,"hold","capybara"]
 audio:
   boiler: ["boiler.wav", 0, 33, 0.30, true]
-  # Whistle starts before the locomotive is in view and overlaps its entrance.
-  whistle: ["approach.wav", 0, 5.2, 0.65, false]
+  # Wheel approach with a short whistle. Start at the beginning of the preroll.
+  arrival: ["rail_arrival.wav", 0, 4.8, 1.0, false]
   # Wooden cargo bed and couplings creak as the train settles.
   creak: ["creak.wav", 9.85, 11.25, 0.48, false]
   water: ["water.wav", 20.2, 33, 0.48, true]
 </script>
-<script src="card_audio.js" fetchpriority="high"></script>
+<script src="card_audio_v44.js" fetchpriority="high"></script>
 <script>
 "use strict";
 const ids=["train", "boat", "capybara", "gift_cantonese", "gift_spanish", "gift_german", "gift_nepali", "gift_arabic", "gift_telugu", "gift_cameroon", "gift_hindi", "gift_mandarin", "gift"];
@@ -968,17 +968,12 @@ function syncAudio(){
  }
  for(const [id,[file,start,end,volume,loop]] of Object.entries(motion.audio)){
   if(id==='boiler')continue;
-  const begin=id==='whistle'?-motion.preroll_s:start;
-  const finish=id==='whistle'?begin+end-start:end;
+  const begin=id==='arrival'?-motion.preroll_s:start;
+  const finish=id==='arrival'?begin+end-start:end;
   const offset=Math.max(0,cursor-begin),delay=Math.max(0,begin-cursor);
   const gain=scheduleClip(file,delay,offset,finish-Math.max(cursor,begin),volume,loop);
   if(!gain)continue;
   const at=clockStart+delay/playbackRate;
-  if(id==='whistle'){
-   const rise=motion.preroll_s+1.2;
-   gain.setValueAtTime(volume*(.09+.91*Math.min(1,offset/rise)),at);
-   if(offset<rise)gain.linearRampToValueAtTime(volume,at+(rise-offset)/playbackRate);
-  }
   if(id==='water'){
    const coast=(motion.tracks.boat.stroke_times[1]-start);
    gain.setValueAtTime(volume*(1-.62*Math.min(1,Math.max(0,(offset-coast)/.6))),at);
@@ -1586,7 +1581,7 @@ function setPlaying(v){
 }
 function load(text){
  const config=parseMotion(text);
- if(config.version!==43)return;
+ if(config.version!==44)return;
  motion=config;position=-motion.preroll_s;beats=buildChuffEvents(motion);
  setupLadder();stopMotion=motion.stop_motion_default!==false;stopFPS=motion.stop_motion_fps||5;
  flakes=snowflakes();setupSprites();setupTrainRig();setupBoatRig();paint()

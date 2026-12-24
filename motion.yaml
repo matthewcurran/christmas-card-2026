@@ -1,9 +1,9 @@
 # Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
-# CapyLabo close-up animatic, v43. — wheel-less train, rotating gear, smoke.
+# CapyLabo close-up animatic, v44. — wheel-less train, rotating gear, smoke.
 # Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
 # Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
 # Coordinates are parent-local if parent_id is nonempty.
-version: 43
+version: 44
 preroll_s: 2.8
 canvas: [1280, 720]
 duration_s: 33
@@ -147,7 +147,7 @@ tracks:
     chuff_driver: "driver_rear"
     chuff_volume: 0.34
     keyframes:
-      # Entire locomotive and wagons offscreen while whistle begins.
+      # Entire locomotive and wagons offscreen while the wheels approach.
       - [0,-910,470,1,"hold",""]
       - [1.1,-910,470,1,"brake_approach",""]
       - [9.85,273.22086,470,1,"ease_out",""]
@@ -364,8 +364,8 @@ tracks:
       - [33,5.8,-15,0.395122,"hold","capybara"]
 audio:
   boiler: ["boiler.wav", 0, 33, 0.30, true]
-  # Whistle starts before the locomotive is in view and overlaps its entrance.
-  whistle: ["approach.wav", 0, 5.2, 0.65, false]
+  # Wheel approach with a short whistle. Start at the beginning of the preroll.
+  arrival: ["rail_arrival.wav", 0, 4.8, 1.0, false]
   # Wooden cargo bed and couplings creak as the train settles.
   creak: ["creak.wav", 9.85, 11.25, 0.48, false]
   water: ["water.wav", 20.2, 33, 0.48, true]

@@ -12,10 +12,10 @@ https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 Changes: trimmed, filtered, level adjusted, crossfaded for loop.
 
-Playback changes in v43
-card_audio.js packages existing WAV recordings as Base64 for offline and
-network playback. The two recording credits and licenses above still apply.
-approach.wav is the existing whistle.wav stretched to about 5.2 seconds
-with pitch preserved. A gain ramp is applied at playback. Fast-forward
-variants of approach, creak and fax_feed are time-compressed copies.
+Playback changes in v44
+card_audio_v44.js stores WAV recordings as Base64 for local and hosted playback.
+rail_arrival.wav uses the first 4.8 seconds of the credited Ural-66 wheel
+recording above. It rises from half to full wheel level, then fades under
+the train. A 0.74-second excerpt of the original whistle.wav starts at 2.45 s.
+The 2x versions of rail_arrival, creak and fax_feed preserve pitch.
 No new recordings were generated.
