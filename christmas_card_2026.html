@@ -3,9 +3,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="script" href="card_audio.js" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="./favicon.png">
-<title>CapyLabo — Papercut boat animatic — v42</title>
+<title>CapyLabo — Papercut boat animatic — v43</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
@@ -198,7 +199,7 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
     <div class="layer" id="snow"><canvas id="snowCanvas" width="1280" height="720" aria-label="Falling paper snow"></canvas></div>
     <div id="openGiftGlow" aria-hidden="true"></div>
     <button id="openGiftNear" type="button" aria-label="Open the Japanese gift"></button><button id="openGift" type="button" aria-label="Click to open box"></button>
-    <div id="giftCloseup"><img id="unwrapImg" alt="Japanese gift being unwrapped"><img id="jubakoLid" src="jubako_lid.png" alt="" hidden><img id="faxMachine" src="fax_machine.png" alt="Ivory vintage Japanese fax machine inside the jubako" hidden>
+    <div id="giftCloseup"><img id="unwrapImg" alt="Japanese gift being unwrapped"><img id="jubakoLid" alt="" hidden><img id="faxMachine" alt="Ivory vintage Japanese fax machine inside the jubako" hidden>
       <svg id="faxPaper" viewBox="0 0 640 480" preserveAspectRatio="none" hidden role="group" aria-label="有限責任会社 カピラボ, CapyLabo LLC. Dear Valued Friend, Your personalized Japanese lesson awaits: capylabo.com. Sincerely, CapyLabo LLC.">
         <defs>
           <linearGradient id="paperTone" x1="0" y1="0" x2="0" y2="1">
@@ -213,8 +214,8 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
         <path id="paperShape" fill="url(#paperTone)" stroke="#d0bb99" stroke-width=".7"/>
         <g clip-path="url(#sheetClip)">
           <g id="faxPrint">
-            <image id="faxPageArt" href="fax_page.png" preserveAspectRatio="none"/>
-            <a id="faxLink" href="https://lang.capylabo.com" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-label="Open your personalized Japanese lesson at capylabo.com">
+            <image id="faxPageArt" preserveAspectRatio="none"/>
+            <a id="faxLink" href="https://ja.capylabo.com" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-label="Open your personalized Japanese lesson at capylabo.com">
               <rect id="faxLinkBloom" rx="4" fill="#ffb638" fill-opacity=".62" stroke="#ffb638" stroke-width="4" filter="url(#faxBloomFilter)"/>
               <rect id="faxLinkHalo" rx="3" fill="#ffda68" fill-opacity=".24" stroke="#ffb62d" stroke-width="2.6"/>
               <path id="faxLinkHit" fill="transparent"/>
@@ -263,11 +264,12 @@ button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px soli
 </div>
 <!-- Offline fallback snapshot of motion.yaml. Served copies read the external file. -->
 <script type="text/plain" id="default-yaml"># Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
-# CapyLabo close-up animatic, v42. — wheel-less train, rotating gear, smoke.
+# CapyLabo close-up animatic, v43. — wheel-less train, rotating gear, smoke.
 # Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
 # Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
 # Coordinates are parent-local if parent_id is nonempty.
-version: 42
+version: 43
+preroll_s: 2.8
 canvas: [1280, 720]
 duration_s: 33
 rail_y: 470
@@ -352,7 +354,7 @@ fax_sound: "fax_feed.wav"
 fax_volume: 0.42
 gift_card_text: "Your personalized Japanese lesson awaits: capylabo.com"
 unwrap_sprites: ["jubako_01.png", "jubako_02.png", "jubako_03.png", "jubako_04.png", "jubako_05.png", "jubako_06.png", "jubako_07.png", "jubako_08.png", "jubako_09.png"]
-gift_url: "https://lang.capylabo.com"
+gift_url: "https://ja.capylabo.com"
 tracks:
   train:
     # Scene anchor = left edge of full train at rail height, not artwork bottom.
@@ -504,7 +506,7 @@ tracks:
   gift_cantonese:
     size: [76, 25.175]
     color: "#c93631"
-    sprite: "gift_cantonese.png"
+    sprite: "gift_cantonese_thumb.webp"
     sprite_bounds: [33, 94, 1914, 634, 1983, 793]
     rattle: [9.85, 10.6, 0.8, 0, 1.5, 1, 1.2, -1.4]
     contact_outline: [[0.0,0.1057],[0.0209,0.0599],[0.0418,0.0142],[0.0627,0.0],[0.0831,0.0],[0.104,0.0],[0.1249,0.0],[0.1458,0.0],[0.1667,0.0],[0.1876,0.0],[0.2085,0.0],[0.2288,0.0],[0.2497,0.0],[0.2706,0.0],[0.2915,0.0],[0.3124,0.0],[0.3333,0.0],[0.3542,0.0],[0.3746,0.0],[0.3955,0.0],[0.4164,0.0],[0.4373,0.0],[0.4582,0.0],[0.4791,0.0],[0.5,0.0],[0.5204,0.0],[0.5413,0.0],[0.5622,0.0],[0.5831,0.0],[0.604,0.0],[0.6249,0.0],[0.6452,0.0],[0.6661,0.0],[0.687,0.0],[0.7079,0.0],[0.7288,0.0],[0.7497,0.0],[0.7706,0.0],[0.791,0.0],[0.8119,0.0],[0.8328,0.0],[0.8537,0.0],[0.8746,0.0],[0.8955,0.0],[0.9164,0.0],[0.9368,0.0],[0.9577,0.0158],[0.9786,0.0599],[0.9995,0.123],[0.9995,0.2366],[0.9786,0.8896],[0.9577,0.9448],[0.9368,0.9937],[0.9164,0.9953],[0.8955,0.9953],[0.8746,0.9953],[0.8537,0.9953],[0.8328,0.9953],[0.8119,0.9953],[0.791,0.9953],[0.7706,0.9953],[0.7497,0.9953],[0.7288,0.9953],[0.7079,0.9937],[0.687,0.9953],[0.6661,0.9953],[0.6452,0.9953],[0.6249,0.9953],[0.604,0.9953],[0.5831,0.9953],[0.5622,0.9953],[0.5413,0.9953],[0.5204,0.9953],[0.5,0.9953],[0.4791,0.9953],[0.4582,0.9953],[0.4373,0.9953],[0.4164,0.9953],[0.3955,0.9937],[0.3746,0.9953],[0.3542,0.9937],[0.3333,0.9953],[0.3124,0.9953],[0.2915,0.9953],[0.2706,0.9937],[0.2497,0.9953],[0.2288,0.9937],[0.2085,0.9968],[0.1876,1.0],[0.1667,1.0],[0.1458,1.0],[0.1249,0.9953],[0.104,0.9937],[0.0831,0.9953],[0.0627,0.9937],[0.0418,0.9448],[0.0209,0.8896],[0.0,0.2397]]
@@ -515,7 +517,7 @@ tracks:
   gift_spanish:
     size: [123, 44.5638]
     color: "#a95031"
-    sprite: "gift_spanish.png"
+    sprite: "gift_spanish_thumb.webp"
     sprite_bounds: [15, 58, 1914, 702, 1944, 809]
     rattle: [9.85, 10.6, 0.6, 0, 1.5, 1, 1.2, -1.3]
     contact_outline: [[0.0,0.2863],[0.0209,0.2293],[0.0418,0.0114],[0.0627,0.0114],[0.0831,0.0114],[0.104,0.0014],[0.1249,0.0014],[0.1458,0.0114],[0.1667,0.0114],[0.1876,0.0114],[0.2085,0.0114],[0.2288,0.0114],[0.2497,0.0114],[0.2706,0.0114],[0.2915,0.0114],[0.3124,0.0114],[0.3333,0.0114],[0.3542,0.0114],[0.3746,0.0114],[0.3955,0.0114],[0.4164,0.0114],[0.4373,0.0114],[0.4582,0.0114],[0.4791,0.01],[0.5,0.01],[0.5204,0.0114],[0.5413,0.0114],[0.5622,0.0114],[0.5831,0.0114],[0.604,0.0114],[0.6249,0.0114],[0.6452,0.0114],[0.6661,0.0114],[0.687,0.0114],[0.7079,0.0114],[0.7288,0.0114],[0.7497,0.0014],[0.7706,0.0],[0.791,0.01],[0.8119,0.0114],[0.8328,0.01],[0.8537,0.0114],[0.8746,0.0014],[0.8955,0.0],[0.9164,0.01],[0.9368,0.0114],[0.9577,0.0114],[0.9786,0.2279],[0.9995,0.2821],[0.9995,0.3276],[0.9786,0.3818],[0.9577,0.9915],[0.9368,0.9915],[0.9164,0.9915],[0.8955,1.0],[0.8746,0.9986],[0.8537,0.9915],[0.8328,0.9915],[0.8119,0.9915],[0.791,0.9915],[0.7706,1.0],[0.7497,1.0],[0.7288,0.9915],[0.7079,0.9915],[0.687,0.9915],[0.6661,0.9915],[0.6452,0.9915],[0.6249,0.9915],[0.604,0.9915],[0.5831,0.9915],[0.5622,0.9915],[0.5413,0.9915],[0.5204,0.9915],[0.5,0.9915],[0.4791,0.9915],[0.4582,0.9915],[0.4373,0.9915],[0.4164,0.9915],[0.3955,0.9915],[0.3746,0.9915],[0.3542,0.9915],[0.3333,0.9915],[0.3124,0.9915],[0.2915,0.9915],[0.2706,0.9915],[0.2497,0.9915],[0.2288,0.9915],[0.2085,0.9915],[0.1876,0.9915],[0.1667,0.9915],[0.1458,0.9915],[0.1249,0.9986],[0.104,1.0],[0.0831,0.9915],[0.0627,0.9915],[0.0418,0.9915],[0.0209,0.3818],[0.0,0.3063]]
@@ -526,7 +528,7 @@ tracks:
   gift_german:
     size: [66, 25.871]
     color: "#cbb779"
-    sprite: "gift_german.png"
+    sprite: "gift_german_thumb.webp"
     sprite_bounds: [217, 17, 1740, 682, 2172, 724]
     rattle: [9.85, 10.6, 1.0, 0, 1.5, 1, 1.2, -1.2]
     contact_outline: [[0.0,0.0821],[0.0207,0.044],[0.0414,0.0249],[0.0626,0.0117],[0.0833,0.0132],[0.104,0.0117],[0.1247,0.0073],[0.146,0.0],[0.1667,0.0103],[0.1874,0.0132],[0.208,0.0073],[0.2293,0.0235],[0.25,0.0073],[0.2707,0.0059],[0.2914,0.0117],[0.3121,0.0132],[0.3333,0.0132],[0.354,0.0249],[0.3747,0.0249],[0.3954,0.0249],[0.4167,0.0249],[0.4374,0.0249],[0.458,0.0249],[0.4787,0.0249],[0.4994,0.0249],[0.5207,0.0249],[0.5414,0.0249],[0.5621,0.0249],[0.5828,0.0249],[0.604,0.0249],[0.6247,0.0249],[0.6454,0.0249],[0.6661,0.0249],[0.6874,0.0249],[0.708,0.0249],[0.7287,0.0249],[0.7494,0.0249],[0.7701,0.0249],[0.7914,0.0249],[0.8121,0.0249],[0.8328,0.0249],[0.8534,0.0249],[0.8747,0.0249],[0.8954,0.0249],[0.9161,0.0249],[0.9368,0.0249],[0.958,0.0249],[0.9787,0.0455],[0.9994,0.0865],[0.9994,0.9839],[0.9787,0.9927],[0.958,0.9927],[0.9368,0.9927],[0.9161,0.9927],[0.8954,0.9927],[0.8747,0.9927],[0.8534,0.9927],[0.8328,0.9927],[0.8121,0.9927],[0.7914,0.9927],[0.7701,0.9927],[0.7494,0.9927],[0.7287,0.9927],[0.708,0.9941],[0.6874,0.9927],[0.6661,0.9927],[0.6454,0.9927],[0.6247,0.9941],[0.604,0.9927],[0.5828,0.9927],[0.5621,0.9927],[0.5414,0.9927],[0.5207,0.9927],[0.4994,0.9941],[0.4787,0.9927],[0.458,0.9927],[0.4374,0.9927],[0.4167,0.9941],[0.3954,0.9927],[0.3747,0.9941],[0.354,0.9941],[0.3333,0.9941],[0.3121,0.9941],[0.2914,0.9941],[0.2707,0.9941],[0.25,0.9927],[0.2293,0.9927],[0.208,1.0],[0.1874,1.0],[0.1667,0.9927],[0.146,0.9927],[0.1247,0.9927],[0.104,0.9927],[0.0833,0.9927],[0.0626,0.9927],[0.0414,0.9927],[0.0207,0.9927],[0.0,0.937]]
@@ -537,7 +539,7 @@ tracks:
   gift_nepali:
     size: [118, 31.53]
     color: "#c8a86b"
-    sprite: "gift_nepali.png"
+    sprite: "gift_nepali_thumb.webp"
     sprite_bounds: [46, 106, 2080, 488, 2172, 724]
     contact_outline: [[0.0,0.1967],[0.0154,0.1414],[0.0312,0.1414],[0.0466,0.1414],[0.0625,0.1414],[0.0779,0.1414],[0.0938,0.1414],[0.1091,0.1393],[0.125,0.1393],[0.1404,0.1332],[0.1562,0.1352],[0.1716,0.1332],[0.1875,0.1332],[0.2029,0.1352],[0.2188,0.1393],[0.2341,0.1393],[0.25,0.1393],[0.2654,0.1393],[0.2812,0.1393],[0.2966,0.1393],[0.3125,0.1393],[0.3279,0.1393],[0.3438,0.1393],[0.3591,0.1393],[0.375,0.1393],[0.3904,0.1393],[0.4062,0.1393],[0.4216,0.1393],[0.4375,0.1393],[0.4529,0.1393],[0.4688,0.0717],[0.4841,0.0082],[0.5,0.0041],[0.5154,0.002],[0.5308,0.0574],[0.5466,0.1393],[0.562,0.1393],[0.5779,0.1393],[0.5933,0.1393],[0.6091,0.1393],[0.6245,0.1393],[0.6404,0.1393],[0.6558,0.1393],[0.6716,0.1393],[0.687,0.1393],[0.7029,0.1393],[0.7183,0.1393],[0.7341,0.1393],[0.7495,0.1393],[0.7654,0.1393],[0.7808,0.1393],[0.7966,0.1332],[0.812,0.1352],[0.8279,0.1332],[0.8433,0.1332],[0.8591,0.1332],[0.8745,0.1393],[0.8904,0.1393],[0.9058,0.1393],[0.9216,0.1414],[0.937,0.1414],[0.9529,0.1414],[0.9683,0.1414],[0.9841,0.1414],[0.9995,0.1762],[0.9995,0.9508],[0.9841,0.9775],[0.9683,0.9775],[0.9529,0.9775],[0.937,0.9775],[0.9216,0.9775],[0.9058,0.9775],[0.8904,0.9775],[0.8745,0.9775],[0.8591,0.9836],[0.8433,0.9836],[0.8279,0.9857],[0.812,0.9857],[0.7966,0.9857],[0.7808,0.9775],[0.7654,0.9775],[0.7495,0.9775],[0.7341,0.9775],[0.7183,0.9775],[0.7029,0.9775],[0.687,0.9775],[0.6716,0.9775],[0.6558,0.9775],[0.6404,0.9775],[0.6245,0.9775],[0.6091,0.9775],[0.5933,0.9775],[0.5779,0.9775],[0.562,0.9775],[0.5466,0.9775],[0.5308,0.9775],[0.5154,0.9775],[0.5,0.998],[0.4841,0.9775],[0.4688,0.9775],[0.4529,0.9775],[0.4375,0.9775],[0.4216,0.9775],[0.4062,0.9775],[0.3904,0.9775],[0.375,0.9775],[0.3591,0.9775],[0.3438,0.9775],[0.3279,0.9775],[0.3125,0.9775],[0.2966,0.9775],[0.2812,0.9775],[0.2654,0.9775],[0.25,0.9775],[0.2341,0.9775],[0.2188,0.9775],[0.2029,0.9836],[0.1875,0.9836],[0.1716,0.9857],[0.1562,0.9836],[0.1404,0.9836],[0.125,0.9775],[0.1091,0.9775],[0.0938,0.9775],[0.0779,0.9775],[0.0625,0.9775],[0.0466,0.9775],[0.0312,0.9775],[0.0154,0.9775],[0.0,0.2131]]
     contact_mount: ["gift_german",7.2954,-90]
@@ -547,7 +549,7 @@ tracks:
   gift_arabic:
     size: [108, 32.83]
     color: "#b85b36"
-    sprite: "gift_arabic.png"
+    sprite: "gift_arabic_thumb.webp"
     sprite_bounds: [35, 46, 2102, 639, 2172, 724]
     rattle: [9.85, 12.25, 0.9, 0, 2.4, 0.8, 1.3, -1.2]
     keyframes:
@@ -556,7 +558,7 @@ tracks:
   gift_telugu:
     size: [114, 29.526]
     color: "#c59c5d"
-    sprite: "gift_telugu.png"
+    sprite: "gift_telugu_thumb.webp"
     sprite_bounds: [25, 87, 2131, 552, 2172, 724]
     contact_outline: [[0.0,0.3315],[0.0174,0.2554],[0.0352,0.2246],[0.0526,0.1975],[0.0699,0.1721],[0.0873,0.1504],[0.1051,0.1322],[0.1225,0.1159],[0.1398,0.1014],[0.1572,0.087],[0.175,0.0743],[0.1924,0.0652],[0.2098,0.058],[0.2276,0.0525],[0.245,0.0471],[0.2623,0.0435],[0.2797,0.0362],[0.2975,0.0308],[0.3149,0.0236],[0.3322,0.0181],[0.3496,0.0127],[0.3674,0.0091],[0.3848,0.0054],[0.4022,0.0018],[0.42,0.0],[0.4374,0.0],[0.4547,0.0018],[0.4721,0.0036],[0.4899,0.0054],[0.5073,0.0109],[0.5246,0.0163],[0.5425,0.0217],[0.5598,0.0326],[0.5772,0.0417],[0.5946,0.0507],[0.6124,0.0598],[0.6298,0.0688],[0.6471,0.0779],[0.6645,0.0888],[0.6823,0.0978],[0.6997,0.1087],[0.717,0.1214],[0.7349,0.1341],[0.7522,0.1486],[0.7696,0.163],[0.787,0.1812],[0.8048,0.2029],[0.8221,0.2264],[0.8395,0.2591],[0.8395,0.7754],[0.8221,0.8098],[0.8048,0.8297],[0.787,0.846],[0.7696,0.8605],[0.7522,0.8768],[0.7349,0.8895],[0.717,0.9004],[0.6997,0.913],[0.6823,0.9221],[0.6645,0.933],[0.6471,0.942],[0.6298,0.9493],[0.6124,0.9565],[0.5946,0.9656],[0.5772,0.971],[0.5598,0.9783],[0.5425,0.9837],[0.5246,0.9873],[0.5073,0.9928],[0.4899,0.9946],[0.4721,0.9982],[0.4547,0.9982],[0.4374,1.0],[0.42,1.0],[0.4022,1.0],[0.3848,0.9982],[0.3674,0.9964],[0.3496,0.9928],[0.3322,0.9909],[0.3149,0.9873],[0.2975,0.9819],[0.2797,0.9764],[0.2623,0.971],[0.245,0.9656],[0.2276,0.9565],[0.2098,0.9493],[0.1924,0.942],[0.175,0.9312],[0.1572,0.9203],[0.1398,0.9094],[0.1225,0.8967],[0.1051,0.8841],[0.0873,0.8696],[0.0699,0.8533],[0.0526,0.8351],[0.0352,0.817],[0.0174,0.7935],[0.0,0.6286]]
     rattle: [9.85,12.25,0.7,0,2,0.8,1.25,-1.2]
@@ -566,7 +568,7 @@ tracks:
   gift_cameroon:
     size: [112, 36.32]
     color: "#253f67"
-    sprite: "gift_cameroon.png"
+    sprite: "gift_cameroon_thumb.webp"
     sprite_bounds: [185, 124, 1665, 540, 2037, 772]
     contact_outline: [[0.021,0.1111],[0.0414,0.0611],[0.0625,0.0352],[0.0835,0.0315],[0.1039,0.0259],[0.1249,0.0259],[0.1459,0.0259],[0.1664,0.0259],[0.1874,0.0259],[0.2084,0.0259],[0.2288,0.0222],[0.2498,0.0204],[0.2709,0.0222],[0.2913,0.0204],[0.3123,0.0204],[0.3333,0.0222],[0.3538,0.0259],[0.3748,0.0259],[0.3958,0.0259],[0.4162,0.0278],[0.4372,0.0296],[0.4583,0.0296],[0.4787,0.0296],[0.4997,0.0315],[0.5207,0.0296],[0.5411,0.0278],[0.5622,0.0278],[0.5832,0.0019],[0.6036,0.0037],[0.6246,0.0278],[0.6456,0.0296],[0.6661,0.0278],[0.6871,0.0259],[0.7081,0.0296],[0.7285,0.0278],[0.7495,0.0278],[0.7706,0.0259],[0.791,0.0259],[0.812,0.0259],[0.833,0.0241],[0.8535,0.0241],[0.8745,0.0278],[0.8955,0.0296],[0.9159,0.0296],[0.9369,0.0333],[0.958,0.0556],[0.9784,0.0963],[0.9994,0.263],[0.9994,0.2667],[0.9784,0.9796],[0.958,0.9852],[0.9369,0.9889],[0.9159,0.987],[0.8955,0.9889],[0.8745,0.9889],[0.8535,0.987],[0.833,0.9852],[0.812,0.9889],[0.791,0.9889],[0.7706,0.9852],[0.7495,0.9889],[0.7285,0.987],[0.7081,0.9852],[0.6871,0.987],[0.6661,0.987],[0.6456,0.9889],[0.6246,0.987],[0.6036,0.9926],[0.5832,0.9981],[0.5622,0.987],[0.5411,0.987],[0.5207,0.9889],[0.4997,0.987],[0.4787,0.987],[0.4583,0.987],[0.4372,0.9889],[0.4162,0.9889],[0.3958,0.9889],[0.3748,0.987],[0.3538,0.987],[0.3333,0.9889],[0.3123,0.9889],[0.2913,0.987],[0.2709,0.9889],[0.2498,0.987],[0.2288,0.9889],[0.2084,0.9889],[0.1874,0.9889],[0.1664,0.987],[0.1459,0.9889],[0.1249,0.987],[0.1039,0.9907],[0.0835,0.9889],[0.0625,0.9907],[0.0414,0.9889],[0.021,0.9778]]
     contact_mount: ["gift_spanish",5.5,0]
@@ -578,7 +580,7 @@ tracks:
   gift_hindi:
     size: [78, 52.0]
     color: "#c5a16d"
-    sprite: "gift_hindi.png"
+    sprite: "gift_hindi_thumb.webp"
     rattle: [9.85, 12.25, 0, 0, 9, 0.75, 1, -1.4]
     rest_angle: 4
     contact_outline: [[0.0417,0.0869],[0.0625,0.0625],[0.0833,0.0654],[0.1042,0.0664],[0.125,0.0654],[0.1458,0.0645],[0.1667,0.0664],[0.1875,0.0664],[0.2083,0.0645],[0.2292,0.0625],[0.25,0.0635],[0.2708,0.0645],[0.2917,0.0645],[0.3125,0.0635],[0.3333,0.0635],[0.3542,0.0635],[0.375,0.0645],[0.3958,0.0664],[0.4167,0.0635],[0.4375,0.0645],[0.4583,0.0674],[0.4792,0.0654],[0.5,0.0537],[0.5202,0.0664],[0.541,0.0664],[0.5618,0.0635],[0.5827,0.0625],[0.6035,0.0625],[0.6243,0.0635],[0.6452,0.0605],[0.666,0.0635],[0.6868,0.0615],[0.7077,0.0635],[0.7285,0.0625],[0.7493,0.0625],[0.7702,0.0625],[0.791,0.0635],[0.8118,0.0625],[0.8327,0.0625],[0.8535,0.0635],[0.8743,0.0635],[0.8952,0.0654],[0.916,0.0674],[0.9368,0.0674],[0.9577,0.085],[0.9577,0.9248],[0.9368,0.9287],[0.916,0.9268],[0.8952,0.9277],[0.8743,0.9287],[0.8535,0.9297],[0.8327,0.9287],[0.8118,0.9277],[0.791,0.9277],[0.7702,0.9277],[0.7493,0.9277],[0.7285,0.9287],[0.7077,0.9277],[0.6868,0.9277],[0.666,0.9277],[0.6452,0.9287],[0.6243,0.9277],[0.6035,0.9287],[0.5827,0.9287],[0.5618,0.9297],[0.541,0.9287],[0.5202,0.9297],[0.5,0.9395],[0.4792,0.9277],[0.4583,0.9287],[0.4375,0.9287],[0.4167,0.9277],[0.3958,0.9277],[0.375,0.9268],[0.3542,0.9268],[0.3333,0.9268],[0.3125,0.9277],[0.2917,0.9287],[0.2708,0.9287],[0.25,0.9277],[0.2292,0.9277],[0.2083,0.9287],[0.1875,0.9277],[0.1667,0.9277],[0.1458,0.9277],[0.125,0.9277],[0.1042,0.9287],[0.0833,0.9287],[0.0625,0.9297],[0.0417,0.9258]]
@@ -590,7 +592,7 @@ tracks:
   gift_mandarin:
     size: [51, 91.8]
     color: "#d7ac57"
-    sprite: "gift_mandarin.png"
+    sprite: "gift_mandarin_thumb.webp"
     rattle: [9.85, 12.25, 0, 0, 36, 0.75, 0.85, -1.35]
     rest_angle: -3
     reverse_rock_ratio: 0.35
@@ -628,11 +630,12 @@ tracks:
 audio:
   boiler: ["boiler.wav", 0, 33, 0.30, true]
   # Whistle starts before the locomotive is in view and overlaps its entrance.
-  whistle: ["whistle.wav", 0.3, 2.3, 0.65, false]
+  whistle: ["approach.wav", 0, 5.2, 0.65, false]
   # Wooden cargo bed and couplings creak as the train settles.
   creak: ["creak.wav", 9.85, 11.25, 0.48, false]
   water: ["water.wav", 20.2, 33, 0.48, true]
 </script>
+<script src="card_audio.js" fetchpriority="high"></script>
 <script>
 "use strict";
 const ids=["train", "boat", "capybara", "gift_cantonese", "gift_spanish", "gift_german", "gift_nepali", "gift_arabic", "gift_telugu", "gift_cameroon", "gift_hindi", "gift_mandarin", "gift"];
@@ -657,7 +660,7 @@ function parseMotion(text){
  if(JSON.stringify(settings.canvas)!=='[1280,720]'||!Number.isFinite(settings.duration_s)||settings.duration_s<=0)throw Error('Invalid canvas or duration');
  for(const id of ids){
   const a=settings.tracks[id];if(!a||!Array.isArray(a.size)||a.size.length!==2||!a.size.every(v=>Number.isFinite(v)&&v>0)||!/^#[0-9a-f]{6}$/i.test(a.color)||!Array.isArray(a.keyframes)||a.keyframes.length<2)throw Error('Invalid track '+id);
-  if(id.startsWith('gift_')&&(!a.sprite||!/^gift_[a-z]+\.png$/.test(a.sprite)))throw Error('Invalid sprite '+id);
+  if(id.startsWith('gift_')&&(!a.sprite||!/^gift_[a-z]+_thumb\.webp$/.test(a.sprite)))throw Error('Invalid sprite '+id);
   if(a.rattle!==undefined){const r=a.rattle;if(!Array.isArray(r)||r.length!==8||!r.every(Number.isFinite)||r[0]<0||r[1]<=r[0]||r[1]>settings.duration_s||r.slice(2,7).some(v=>v<0))throw Error('Invalid rattle '+id);}
   let prev=-1;
   for(const k of a.keyframes){if(k.length!==6||!k.slice(0,4).every(Number.isFinite)||k[0]<0||k[0]<=prev||k[0]>settings.duration_s||k[3]<=0||!ease.includes(k[4])||(k[5]!==''&&(!ids.includes(k[5])||k[5]===id)))throw Error('Invalid keyframe '+id);prev=k[0];}
@@ -861,11 +864,11 @@ function computeWorld(config,id,t){
 }
 const actors=Object.fromEntries(ids.map(id=>[id,document.querySelector('[data-track="'+id+'"]')||document.querySelector('#'+id+' .actor')]));
 const play=document.getElementById('play'),replay=document.getElementById('replay'),status=document.getElementById('status'),sound=document.getElementById('sound');
-let motion=parseMotion(document.getElementById('default-yaml').textContent),t=0,playing=false,last=performance.now(),soundEnabled=true,priming=false,audioBlocked=false,audioPrimed=false;
+let motion=parseMotion(document.getElementById('default-yaml').textContent),t=0,playing=false,last=performance.now(),soundEnabled=true,priming=false;
 let lastInteraction=performance.now(),tabActive=!document.hidden,previewRequested=false;
 const audioVisible=()=>tabActive&&!document.hidden;
 const ambientAllowed=()=>audioVisible()&&performance.now()-lastInteraction<(motion.ambient_idle_timeout_s||60)*1000;
-let sounds={},chuffVoices=[],chuffEvents=[],lastChuffT=null;
+
 let capyPoses=[],earPoses=[];
 let stopMotion=motion.stop_motion_default!==false,stopFPS=motion.stop_motion_fps||5,lastVisualKey='';
 function setupSprites(){
@@ -887,24 +890,7 @@ function setupSprites(){
  else capyImg.src=motion.tracks.capybara.pose_sprites[0];
 }
 setupSprites();
-let wheelPreview=null;
-function stopWheelPreview(){if(wheelPreview){wheelPreview.pause();try{wheelPreview.currentTime=0}catch{}}}
-function playWheelPreview(){
- if(!wheelPreview||!soundEnabled||playing||!ambientAllowed()||!wheelPreview.paused)return;
- wheelPreview.play().catch(()=>{});
-}
-function setupAudio(){
- stopWheelPreview();
- wheelPreview=new Audio(motion.wheel_preview_sound||'wheel_preview.wav');
- wheelPreview.loop=true;wheelPreview.preload='auto';wheelPreview.volume=motion.wheel_preview_volume??.34;
- audioBlocked=false;audioPrimed=false;
- for(const a of [...Object.values(sounds),...chuffVoices])a.pause();
- sounds=Object.fromEntries(Object.entries(motion.audio).map(([id,info])=>{const a=new Audio(info[0]);a.preload='auto';a.volume=info[3]*(id==='boiler'?.35:1);a.loop=info[4];return [id,a]}));
- const tr=motion.tracks.train;
- chuffVoices=(tr.chuff_samples||[]).map(src=>{const a=new Audio(src);a.preload='auto';a.volume=tr.chuff_volume??.34;return a});
- chuffEvents=buildChuffEvents(motion);lastChuffT=null;
-}
-setupAudio();
+
 function buildChuffEvents(config){
  const tr=config.tracks.train;if(!tr.chuff_samples?.length||!tr.chuff_beats_per_revolution)return [];
  const wheel=tr.wheels?.find(w=>w[0]===tr.chuff_driver);if(!wheel)return [];
@@ -915,90 +901,137 @@ function buildChuffEvents(config){
  for(let i=1;i<=count;i++){let lo=start,hi=config.duration_s,target=initial+i*spacing;for(let j=0;j<35;j++){let mid=(lo+hi)/2;if(world(config,'train',mid)[0]<target)lo=mid;else hi=mid}events.push((lo+hi)/2)}
  return events;
 }
-function syncChuffs(){
- if(!soundEnabled||!playing||priming||audioBlocked||!audioVisible()){for(const a of chuffVoices)a.pause();lastChuffT=null;return}
- const from=lastChuffT===null?t-.025:lastChuffT;lastChuffT=t;
- // Never burst all missed sounds when resuming or seeking.
- if(t<from||t-from>.3){for(const a of chuffVoices)a.pause();return}
- for(let i=0;i<chuffEvents.length;i++)if(chuffEvents[i]>from&&chuffEvents[i]<=t){
-  const a=chuffVoices[i%chuffVoices.length];if(!a)continue;a.currentTime=0;a.play().catch(()=>{});
+// Audio runs on the hardware clock. A scene is scheduled once, including
+// every wheel beat, and rebuilt only at transport or visibility changes.
+let context, voices=[], audioKey='', clockStart=0, clockBase=0, runningClock=false;
+let position=-motion.preroll_s, boilerGain=null, audioReady=false;
+let beats=buildChuffEvents(motion);
+const samples=new Map();
+const decoded=(async()=>{
+ try {
+  const Decoder=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const decoder=new Decoder(1,1,44100);
+  const entries=Object.entries(window.cardRecordings);
+  await Promise.all(entries.map(async ([file,data])=>{
+   const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+   samples.set(file,await decoder.decodeAudioData(raw.buffer));
+  }));
+  audioReady=true;
+ } catch(e){console.warn('Audio decode failed',e)}
+ finally {delete window.cardRecordings;}
+})();
+function stopVoices(){
+ for(const node of voices){try{node.stop()}catch{}node.disconnect()}
+ voices=[];boilerGain=null;audioKey='';
+}
+function scheduleClip(file,delay,offset,span,volume,loop=false,rate=playbackRate){
+ // Time-compressed copies keep pitch stable at 2x. Ambient loops and
+ // individual wheel hits keep their natural speed at both transport rates.
+ const quick=rate===2&&samples.get(file.replace('.wav','-fast.wav'));
+ const buffer=quick||samples.get(file);
+ if(quick)offset/=2;
+ if(!buffer||span<=0||(!loop&&offset>=buffer.duration))return;
+ const source=context.createBufferSource(),gain=context.createGain();
+ source.buffer=buffer;source.loop=loop;source.playbackRate.value=1;
+ source.connect(gain).connect(context.destination);voices.push(source);
+ const at=clockStart+delay/rate;
+ gain.gain.setValueAtTime(volume,at);
+ source.start(at,offset%buffer.duration);
+ if(Number.isFinite(span)){
+  const end=at+span/rate;
+  gain.gain.setValueAtTime(volume,Math.max(at,end-.012));
+  gain.gain.linearRampToValueAtTime(0,end);
+  source.stop(end);
  }
+ return gain.gain;
 }
 function syncAudio(){
- syncChuffs();
- if(priming||audioBlocked)return;
- for(const [id,a] of Object.entries(sounds)){
-  if(id==='boiler'||id==='snow')continue;
-  const [file,start,end,volume,loop]=motion.audio[id];
-  const active=soundEnabled&&playing&&audioVisible()&&t>=start&&t<end;
-  if(id==='water'){
-   const stop=motion.tracks.boat.stroke_times?.[1]??23.2;
-   const coast=Math.max(0,Math.min(1,(t-stop)/.6));
-   a.volume=volume*(1-.62*coast);
-  }
-  if(!active){if(!a.paused)a.pause();continue;}
-  if(!Number.isFinite(a.duration)||a.duration<=0)continue;
-  const elapsed=t-start,desired=loop?elapsed%a.duration:Math.min(elapsed,a.duration);
-  if(!loop&&elapsed>=a.duration){a.pause();continue;}
-  if(Math.abs(a.currentTime-desired)>.35||a.paused){try{a.currentTime=desired}catch{}}
-  if(a.paused&&!a._pending){a._pending=true;a.play().catch(err=>{
-   if(!soundEnabled)return;
-   if(err.name==='NotAllowedError'){
-    // Browser autoplay policy: do not silently play the scene without its whistle.
-    audioBlocked=true;audioPrimed=false;setPlaying(false);paint(false);
-    status.textContent='Sound is on. Press Play to start with sound.';
-   }else status.textContent='Could not play '+file;
-  }).finally(()=>{a._pending=false});}
- }
-}
-// A continuous ambient bed, ducked by audio events (rather than stop-motion frames).
-let lastBoilerMixTime=null;
-function syncBoilerAmbience(now){
- const id=sounds.boiler?'boiler':'snow',a=sounds[id],entry=motion.audio[id];
- if(!a||!entry)return;
- const dt=lastBoilerMixTime===null?.016:Math.min(.1,Math.max(0,(now-lastBoilerMixTime)/1000));lastBoilerMixTime=now;
- const active=soundEnabled&&!priming&&!audioBlocked&&playing&&ambientAllowed();
- if(!active){if(!a.paused)a.pause();return;}
- const foreground=[...Object.entries(sounds).filter(([key])=>key!==id).map(([,v])=>v),...chuffVoices,faxAudio];
- const effectPlaying=foreground.some(v=>v&&!v.paused&&!v.ended&&!v.muted&&v.volume>.005);
- // Boiler warms up as the locomotive approaches, then recedes as the boat leaves.
- const proximity=id==='boiler'?(t<2?.35+.65*t/2:t<20?1:lerp(1,.28,Math.min(1,(t-20)/9))):1;
- const target=entry[3]*proximity*(effectPlaying?(motion.boiler_ambient_duck_ratio??motion.snow_ambient_duck_ratio??.25):1);
- const span=target<a.volume?(motion.boiler_ambient_attack_s??.14):(motion.boiler_ambient_release_s??.65);
- a.volume=Math.max(0,Math.min(1,a.volume+(target-a.volume)*(1-Math.exp(-dt/Math.max(.01,span)))));
- if(a.paused&&!a._pending){a._pending=true;a.play().catch(err=>{
-  if(!soundEnabled)return;
-  if(err.name==='NotAllowedError'&&playing){
-   audioBlocked=true;audioPrimed=false;setPlaying(false);paint(false);status.textContent='Sound is on. Press Play to start with sound.';
-  }
- }).finally(()=>{a._pending=false});}
-}
-// Called directly from a user gesture when autoplay is restricted.
-async function startPlayback(reset=false){
- if(priming)return;
- previewRequested=false;stopWheelPreview();
- if(reset){t=0;resetOpening();}
- if(soundEnabled&&!audioPrimed){
-  priming=true;setPlaying(false);
-  const list=[...Object.values(sounds),...chuffVoices,faxAudio];
-  const jobs=list.map(a=>{a.muted=true;return a.play().then(()=>true).catch(()=>false);});
-  const granted=await Promise.all(jobs);
-  for(const a of list){a.pause();a.muted=false;}
-  priming=false;audioBlocked=false;audioPrimed=granted.every(Boolean);
- }
- if(status.textContent==='Sound is on. Press Play to start with sound.')status.textContent='';
- setPlaying(true);paint();
-}
-async function toggleSound(){
- soundEnabled=!soundEnabled;sound.setAttribute('aria-checked',String(soundEnabled));
- if(!soundEnabled){
-  previewRequested=false;stopWheelPreview();faxAudio.pause();audioBlocked=false;for(const a of [...Object.values(sounds),...chuffVoices])a.pause();lastChuffT=null;
-  if(status.textContent==='Sound is on. Press Play to start with sound.')status.textContent='';
+ const active=context&&context.state==='running'&&soundEnabled&&audioReady&&audioVisible()&&!priming;
+ const state=!active?'':playing?(openStart===null?'train':'fax'):previewRequested&&ambientAllowed()?'preview':'';
+ const key=state?state+playbackRate:'';
+ if(audioKey===key)return;
+ stopVoices();runningClock=false;
+ if(!state)return;
+ audioKey=key;clockStart=context.currentTime;
+ if(state==='preview'){
+  scheduleClip(motion.wheel_preview_sound,0,0,Infinity,motion.wheel_preview_volume,true,1);
   return;
  }
- // Direct gesture starts the wheel preview loop without advancing the timeline.
- audioPrimed=false;previewRequested=!playing;playWheelPreview();
+ clockBase=state==='fax'?openingElapsed:position;runningClock=true;
+ const cursor=clockBase;
+ const [bed,,,level]=motion.audio.boiler;
+ boilerGain=scheduleClip(bed,0,Math.max(0,position+motion.preroll_s+openingElapsed+idleSnowTime),Infinity,level*.08,true);
+ if(state==='fax'){
+  const start=faxStartTime();
+  scheduleClip(motion.fax_sound,Math.max(0,start-cursor),Math.max(0,cursor-start),start+motion.fax_feed_s-cursor,motion.fax_volume);
+  return;
+ }
+ for(const [id,[file,start,end,volume,loop]] of Object.entries(motion.audio)){
+  if(id==='boiler')continue;
+  const begin=id==='whistle'?-motion.preroll_s:start;
+  const finish=id==='whistle'?begin+end-start:end;
+  const offset=Math.max(0,cursor-begin),delay=Math.max(0,begin-cursor);
+  const gain=scheduleClip(file,delay,offset,finish-Math.max(cursor,begin),volume,loop);
+  if(!gain)continue;
+  const at=clockStart+delay/playbackRate;
+  if(id==='whistle'){
+   const rise=motion.preroll_s+1.2;
+   gain.setValueAtTime(volume*(.09+.91*Math.min(1,offset/rise)),at);
+   if(offset<rise)gain.linearRampToValueAtTime(volume,at+(rise-offset)/playbackRate);
+  }
+  if(id==='water'){
+   const coast=(motion.tracks.boat.stroke_times[1]-start);
+   gain.setValueAtTime(volume*(1-.62*Math.min(1,Math.max(0,(offset-coast)/.6))),at);
+   if(offset<coast)gain.setValueAtTime(volume,at+(coast-offset)/playbackRate);
+   if(offset<coast+.6)gain.linearRampToValueAtTime(volume*.38,at+(coast+.6-offset)/playbackRate);
+  }
+ }
+ const tr=motion.tracks.train;
+ beats.forEach((when,i)=>{
+  if(when>=cursor)scheduleClip(tr.chuff_samples[i%tr.chuff_samples.length],when-cursor,0,Infinity,tr.chuff_volume);
+ });
 }
+function faxStartTime(){return motion.approach_s+(motion.unwrap_sprites.length-1)*motion.unwrap_frame_s+motion.lid_slide_s+motion.fax_delay_s}
+function mixBed(){
+ if(!boilerGain)return;
+ const feed=openingElapsed-faxStartTime();
+ const foreground=position<1.2||beats.some(b=>t>=b&&t<b+.33)||t>=9.85&&t<11.25||t>=20.2&&t<motion.duration_s||feed>=0&&feed<motion.fax_feed_s;
+ const near=t<2?.35+.65*t/2:t<20?1:lerp(1,.28,Math.min(1,(t-20)/9));
+ const target=ambientAllowed()?motion.audio.boiler[3]*near*(foreground?motion.boiler_ambient_duck_ratio:1):0;
+ boilerGain.setTargetAtTime(target,context.currentTime,foreground?motion.boiler_ambient_attack_s:motion.boiler_ambient_release_s);
+}
+async function unlock(){
+ try{
+  if(!context){
+   const AudioEngine=window.AudioContext||window.webkitAudioContext;
+   context=new AudioEngine();
+   context.onstatechange=()=>{if(context.state!=='running'&&playing&&soundEnabled)setPlaying(false);syncAudio()};
+  }
+  await context.resume();await decoded;
+  return audioReady&&context.state==='running';
+ }catch(e){console.warn(e);return false}
+}
+async function startPlayback(reset=false){
+ if(priming)return;
+ priming=true;previewRequested=false;setPlaying(false);
+ if(reset){position=-motion.preroll_s;t=0;resetOpening();paint()}
+ play.disabled=true;play.textContent='Loading…';status.textContent='Preparing the train…';
+ const permission=soundEnabled?unlock():Promise.resolve(true);
+ const results=await Promise.allSettled([...document.querySelectorAll('.layer img[src]'),...rigImages.values(),...boatImages.values(),...capyPoses,...earPoses].map(i=>i.decode()));
+ const granted=await permission;
+ priming=false;play.disabled=false;play.textContent='Play';
+ if(!granted&&soundEnabled){status.textContent='Audio unavailable. Retry Play or switch Sound off.';return}
+ if(results.some(x=>x.status==='rejected'))console.warn('Some scene images could not be decoded');
+ status.textContent='';lastInteraction=performance.now();setPlaying(true);paint();
+}
+async function toggleSound(){
+ if(priming)return;
+ soundEnabled=!soundEnabled;previewRequested=soundEnabled&&!playing;
+ sound.setAttribute('aria-checked',String(soundEnabled));status.textContent='';
+ if(soundEnabled)await unlock();
+ syncAudio();
+}
+
 // Reflections: each streak is aligned to a bridge lantern. The vertical
 // specular band starts below the emitter, peaks lower on the water plane,
 // and broadens gently toward the foreground. Bridge piers occlude it.
@@ -1199,7 +1232,7 @@ setupBoatRig();
 const snowCtx=document.getElementById('snowCanvas').getContext('2d');
 function snowflakes(){const random=seeded(motion.snow_seed??812);return Array.from({length:Math.min(100,motion.snow_count??88)},()=>({x:random()*1280,y:random()*720,r:.8+random()*1.8,v:8+random()*13,drift:3+random()*9,phase:random()*Math.PI*2,opacity:.35+random()*.45}))}
 let flakes=snowflakes();
-function paintSnow(time,sizeScale=1){snowCtx.clearRect(0,0,1280,720);for(const f of flakes){const x=((f.x+f.drift*time+5*Math.sin(time*.55+f.phase))%1280+1280)%1280,y=(f.y+f.v*time)%720;snowCtx.globalAlpha=f.opacity;snowCtx.fillStyle='#f3eee3';snowCtx.beginPath();snowCtx.arc(x,y,f.r*sizeScale,0,2*Math.PI);snowCtx.fill()}snowCtx.globalAlpha=1}
+function paintSnow(time,sizeScale=1){snowCtx.clearRect(0,0,1280,720);for(const f of flakes){const x=((f.x+f.drift*time+5*Math.sin(time*.55+f.phase))%1280+1280)%1280,y=((f.y+f.v*time)%720+720)%720;snowCtx.globalAlpha=f.opacity;snowCtx.fillStyle='#f3eee3';snowCtx.beginPath();snowCtx.arc(x,y,f.r*sizeScale,0,2*Math.PI);snowCtx.fill()}snowCtx.globalAlpha=1}
 function sampleTime(time,fps){return stopMotion?Math.floor(time*fps+1e-7)/fps:time}
 function signedJitter(frame,seed=1){const random=seeded((frame*1664525+seed*1013904223)>>>0);return random()*2-1}
 function trainChild(id,time){let p=id;while(p){if(p==='train')return true;p=local(motion.tracks[p],time)[3]}return false}
@@ -1222,25 +1255,20 @@ function poseAt(time){
  return {index:1+Math.floor(Math.abs(x-world(motion,'capybara',exit)[0])/(track.walk_step_px||13))%2,flip:right};
 }
 const openNear=document.getElementById('openGiftNear'),openGlow=document.getElementById('openGiftGlow'),openButton=document.getElementById('openGift'),closeup=document.getElementById('giftCloseup'),closeImg=document.getElementById('unwrapImg'),lidImg=document.getElementById('jubakoLid'),faxMachine=document.getElementById('faxMachine'),faxPaper=document.getElementById('faxPaper'),faxLink=document.getElementById('faxLink'),paperShape=document.getElementById('paperShape'),sheetClipPath=document.getElementById('sheetClipPath'),faxPrint=document.getElementById('faxPrint');
-let openStart=null,openingElapsed=0,openPhase=-1,faxPlayed=false,snowCloseupKey='',finished=false,faxExpanded=false,faxPrinted=false,bannerCloseKey='',idleSnowTime=0;
+let openStart=null,openingElapsed=0,openPhase=-1,snowCloseupKey='',finished=false,faxExpanded=false,faxPrinted=false,bannerCloseKey='',idleSnowTime=0;
 const stage=document.querySelector('.stage');
 let viewX=0,viewY=0,viewZoom=1,earWiggleStart=null,earNear=false,earLastEnd=-Infinity,faxReturnAt=null,drag=null,suppressClickUntil=0,pinch=null;
 const touchPoints=new Map();
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-let faxAudio=new Audio(motion.fax_sound||'fax_feed.wav');faxAudio.preload='auto';faxAudio.volume=motion.fax_volume??.42;
+
 let playbackRate=1,holdPointer=null,holdTimer=null,holdConsumed=false;
-function setPlaybackRate(rate){
- if(playbackRate===rate)return;playbackRate=rate;
- for(const a of [...Object.values(sounds),...chuffVoices,faxAudio]){
-  if(!a)continue;try{a.playbackRate=rate;a.preservesPitch=true;a.webkitPreservesPitch=true}catch{}
- }
-}
+function setPlaybackRate(rate){if(rate!==playbackRate){playbackRate=rate;syncAudio()}}
 function canFastForward(){return playing&&!faxPrinted&&audioVisible();}
 function cancelFastForward(clearPointer=true){
  if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}
  setPlaybackRate(1);if(clearPointer)holdPointer=null;
 }
-function stopFaxAudio(){faxAudio.pause();try{faxAudio.currentTime=0}catch{}faxPlayed=false}
+
 function faxPaperPose(elapsed,release=0){
  const [cx,y,startW,endW,length]=motion.fax_paper_geometry||[356,87,176,192,255],w=lerp(startW,endW,release),duration=motion.fax_feed_s||3.6,steps=motion.fax_feed_steps||12;
  // Each feed pulse advances the whole sheet; the narrow curved shoulder remains fixed at the top outlet.
@@ -1275,10 +1303,7 @@ function syncFax(left,top,u,opened,slideProgress,slideT){
  faxMachine.style.visibility=slideProgress>=1?'visible':'hidden';
  const feed=slideT-(motion.lid_slide_s||.13)-(motion.fax_delay_s??.45);
  if(feed<0){faxPaper.setAttribute("hidden","");return;}
- if(!faxPlayed && playing){faxPlayed=true;if(soundEnabled&&audioVisible()){faxAudio.currentTime=Math.min(feed, motion.fax_feed_s);faxAudio.play().catch(()=>{})}}
- if(playing&&soundEnabled&&audioVisible()&&faxPlayed&&feed<motion.fax_feed_s&&faxAudio.paused&&!faxAudio._pending){
-  faxAudio._pending=true;faxAudio.currentTime=feed;faxAudio.play().catch(()=>{}).finally(()=>{faxAudio._pending=false});
- }
+
  const flight=faxFlightPose(feed,left,top,u);
  const q=faxPaperPose(feed>=motion.fax_feed_s?motion.fax_feed_s:sampleTime(feed,stopFPS),flight.progress);
  if(q.fraction===0){faxPaper.setAttribute("hidden","");return;}
@@ -1287,7 +1312,7 @@ function syncFax(left,top,u,opened,slideProgress,slideT){
  document.getElementById('faxCurlShadow').style.opacity=String(1-flight.progress);
  stableAttr(paperShape,'d',q.path);stableAttr(sheetClipPath,'d',q.path);
  stableAttr(faxPrint,'transform','translate(0 '+(-q.remaining)+')');
- const url=motion.gift_url||'https://lang.capylabo.com';stableAttr(faxLink,'href',url);
+ const url=motion.gift_url||'https://ja.capylabo.com';stableAttr(faxLink,'href',url);
  const art=document.getElementById('faxPageArt'),[ax,ay,aw,ah]=motion.fax_page_rect||[256.4,80.2,199.2,272];
  const setSvgRect=(el,coords)=>['x','y','width','height'].forEach((key,i)=>stableAttr(el,key,coords[i]));
  stableAttr(art,'href',motion.fax_page_sprite||'fax_page.png');setSvgRect(art,[ax,ay,aw,ah]);
@@ -1375,8 +1400,17 @@ function paintBanner(time){
  const [gx,gy,gs]=world(motion,'gift',time),[gw,gh]=motion.tracks.gift.size,[px,py]=motion.gift_open_hit_padding||[46,40];
  setRect(openNear,gx-px,gy-gh*gs-py,gw*gs+2*px,gh*gs+2*py);
 }
-let openingImages=[];function preloadOpening(){openingImages=(motion.unwrap_sprites||[]).map(src=>{const i=new Image();i.src=src;return i})}preloadOpening();
-function resetOpening(){snowCloseupKey='';bannerCloseKey='';openStart=null;openingElapsed=0;idleSnowTime=0;finished=false;faxExpanded=false;viewX=0;viewY=0;viewZoom=1;earWiggleStart=null;earNear=false;earLastEnd=-Infinity;faxPrinted=false;lastCameraKey="";cancelFastForward();pinch=null;touchPoints.clear();actors.gift.classList.remove('action-glow');faxReturnAt=null;drag=null;suppressClickUntil=0;stage.classList.remove('final-view','dragging','fax-expanded','camera-closeup');replay.hidden=true;openPhase=-1;closeup.style.display='none';faxMachine.hidden=true;faxPaper.setAttribute("hidden","");faxLink.classList.remove('ready');faxLink.classList.remove('lit');faxLink.setAttribute('tabindex','-1');stopFaxAudio();lidImg.hidden=true;actors.gift.style.visibility='';actors.gift.style.translate='';actors.gift.style.scale='';actors.gift.style.transformOrigin='';for(const id of Object.keys(depthIDs)){const e=cameraPlanes[id];e.style.transform='';e.style.transformOrigin='';}for(const id of ids.filter(x=>x.startsWith('gift_'))){actors[id].style.translate='';actors[id].style.scale='';}openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible')}
+let lateAssets=null,openingImages=[];
+function preloadOpening(){
+ if(!lateAssets){
+  openingImages=[...motion.unwrap_sprites,motion.lid_sprite,motion.fax_sprite,motion.fax_page_sprite].map(src=>{
+   const i=new Image();i.fetchPriority='low';i.src=src;return i
+  });
+  lateAssets=Promise.all(openingImages.map(i=>i.decode())).then(()=>true).catch(()=>false);
+ }
+ return lateAssets;
+}
+function resetOpening(){snowCloseupKey='';bannerCloseKey='';openStart=null;openingElapsed=0;idleSnowTime=0;finished=false;faxExpanded=false;viewX=0;viewY=0;viewZoom=1;earWiggleStart=null;earNear=false;earLastEnd=-Infinity;faxPrinted=false;lastCameraKey="";cancelFastForward();pinch=null;touchPoints.clear();actors.gift.classList.remove('action-glow');faxReturnAt=null;drag=null;suppressClickUntil=0;stage.classList.remove('final-view','dragging','fax-expanded','camera-closeup');replay.hidden=true;openPhase=-1;closeup.style.display='none';faxMachine.hidden=true;faxPaper.setAttribute("hidden","");faxLink.classList.remove('ready');faxLink.classList.remove('lit');faxLink.setAttribute('tabindex','-1');lidImg.hidden=true;actors.gift.style.visibility='';actors.gift.style.translate='';actors.gift.style.scale='';actors.gift.style.transformOrigin='';for(const id of Object.keys(depthIDs)){const e=cameraPlanes[id];e.style.transform='';e.style.transformOrigin='';}for(const id of ids.filter(x=>x.startsWith('gift_'))){actors[id].style.translate='';actors[id].style.scale='';}openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible')}
 function cameraFocus(){
  const [gx,gy,gs]=world(motion,'gift',motion.duration_s),[gw,gh]=motion.tracks.gift.size,[cx,cy,cs]=world(motion,'capybara',motion.duration_s),[cw,ch]=motion.tracks.capybara.size;
  return [640+(cx+cw*cs/2-gx-gw*gs/2)*1.5,445+(cy-ch*cs*.74-gy+gh*gs/2)*1.5];
@@ -1504,7 +1538,13 @@ faxLink.addEventListener('click',e=>{
  if(faxReturnAt===null){faxReturnAt=performance.now();syncOpening();}
  // Native target=_blank link opens the new tab; the original scene stays alive.
 });
-function beginOpening(){if(openStart!==null||openButton.disabled)return;t=motion.duration_s;openingElapsed=0;openStart=performance.now();actors.gift.classList.remove('action-glow');openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible');if(!playing)void startPlayback();syncOpening()}
+async function beginOpening(){
+ if(openStart!==null||openButton.disabled)return;
+ openButton.disabled=true;
+ const ok=await preloadOpening();openButton.disabled=false;
+ if(!ok){lateAssets=null;const msg=document.getElementById('assetStatus');msg.hidden=false;msg.textContent='Gift images unavailable. Tap the gift to retry.';return}
+ if(t<29)return;
+ t=motion.duration_s;openingElapsed=0;openStart=performance.now();actors.gift.classList.remove('action-glow');openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible');if(!playing)void startPlayback();else syncAudio();syncOpening()}
 openButton.addEventListener('click',beginOpening);openNear.addEventListener('click',beginOpening);
 function paint(force=true){
  const rate=stopFPS,vt=sampleTime(t,rate),st=sampleTime(t,Math.max(1,Math.round(rate*(motion.smoke_fps_ratio??2/3)))),rt=sampleTime(t,Math.max(1,Math.round(rate*(motion.reflection_fps_ratio??2/3))));
@@ -1542,24 +1582,36 @@ const controlPopup=document.getElementById('controlPopup'),restartRow=document.g
 let playbackStarted=false;
 function setPlaying(v){
  playing=v;last=performance.now();if(v)playbackStarted=true;restartRow.hidden=!playbackStarted;play.textContent='Play';controlPopup.hidden=v;
- if(!v){cancelFastForward();faxAudio.pause();drag=null;stage.classList.remove('dragging');}syncAudio();
+ if(!v){cancelFastForward();drag=null;stage.classList.remove('dragging');}syncAudio();
 }
-function load(text){const config=parseMotion(text);motion=config;t=0;playbackStarted=false;resetOpening();faxAudio=new Audio(motion.fax_sound||'fax_feed.wav');faxAudio.preload='auto';faxAudio.volume=motion.fax_volume??.42;preloadOpening();setupLadder();stopMotion=motion.stop_motion_default!==false;stopFPS=motion.stop_motion_fps||5;flakes=snowflakes();setupSprites();setupTrainRig();setupBoatRig();setupAudio();status.className='status';status.textContent="";setPlaying(false);paint()}
-function stopInactiveAudio(){for(const a of [...Object.values(sounds),...chuffVoices,faxAudio,wheelPreview])if(a)a.pause();lastChuffT=null;}
-function noticeInteraction(){lastInteraction=performance.now();if(previewRequested&&!playing)playWheelPreview();}
+function load(text){
+ const config=parseMotion(text);
+ if(config.version!==43)return;
+ motion=config;position=-motion.preroll_s;beats=buildChuffEvents(motion);
+ setupLadder();stopMotion=motion.stop_motion_default!==false;stopFPS=motion.stop_motion_fps||5;
+ flakes=snowflakes();setupSprites();setupTrainRig();setupBoatRig();paint()
+}
+function noticeInteraction(){lastInteraction=performance.now();}
+
 for(const event of ['pointerdown','pointermove','wheel','keydown','touchstart'])document.addEventListener(event,noticeInteraction,{passive:true,capture:true});
-function tabState(active){tabActive=active&&!document.hidden;last=performance.now();if(!tabActive){cancelFastForward();stopInactiveAudio();}else{noticeInteraction();syncAudio();}}
+function tabState(active){tabActive=active&&!document.hidden;last=performance.now();if(!tabActive){cancelFastForward();syncAudio();}else{noticeInteraction();if(context&&soundEnabled&&playing)context.resume().catch(()=>{});syncAudio();}}
 document.addEventListener('visibilitychange',()=>tabState(!document.hidden&&document.hasFocus()));
 window.addEventListener('blur',()=>tabState(false));window.addEventListener('focus',()=>tabState(true));
 function tick(now){
- if(previewRequested&&!playing){if(ambientAllowed())playWheelPreview();else if(wheelPreview&&!wheelPreview.paused)wheelPreview.pause();}
+ if(previewRequested)syncAudio();
  if(playing&&audioVisible()){
-  const dt=Math.max(0,Math.min(.1,(now-last)/1000))*playbackRate;
-  if(t<motion.duration_s){t=Math.min(motion.duration_s,t+dt);paint(false)}
-  else if(openStart!==null){openingElapsed+=dt}
+  const dt=Math.max(0,(now-last)/1000)*playbackRate;
+  const elapsed=runningClock?clockBase+Math.max(0,context.currentTime-clockStart)*playbackRate:null;
+  if(t<motion.duration_s){
+   position=Math.min(motion.duration_s,elapsed??(position+dt));
+   t=Math.max(0,position);
+   if(t>=1.5&&!lateAssets)preloadOpening();
+   if(position<0)paintSnow(sampleTime(position,stopFPS));else paint(false);
+  }else if(openStart!==null){openingElapsed=elapsed??(openingElapsed+dt)}
   else {idleSnowTime+=dt;paintSnow(sampleTime(t+idleSnowTime,stopFPS))}
  }
- if(audioVisible()){syncOpening(now);syncEarWiggle();}syncBoilerAmbience(now);last=now;requestAnimationFrame(tick)
+ if(audioVisible()){syncOpening(now);syncEarWiggle();mixBed()}
+ last=now;requestAnimationFrame(tick)
 }
 function togglePlayback(){if(priming)return;if(playing){setPlaying(false);paint(false)}else void startPlayback(false)}
 play.addEventListener('click',togglePlayback);
@@ -1574,7 +1626,7 @@ document.addEventListener('click',e=>{
  togglePlayback();
 });
 // A local file uses the embedded snapshot. Hosted pages prefer the sibling YAML.
-if(location.protocol!=='file:')fetch('motion.yaml',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing motion.yaml');return r.text()}).then(s=>{if(!playing&&t===0&&!priming)load(s)}).catch(err=>{console.warn('Using embedded motion configuration:',err.message)});
+if(location.protocol!=='file:')fetch('motion.yaml',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing motion.yaml');return r.text()}).then(s=>{if(!playing&&!playbackStarted&&!priming)load(s)}).catch(err=>{console.warn('Using embedded motion configuration:',err.message)});
 paint();requestAnimationFrame(tick);
 </script>
 </body>

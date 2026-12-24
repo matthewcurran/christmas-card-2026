@@ -2,14 +2,14 @@ CAPYLABO — STONE ARCH BRIDGE HOLIDAY ANIMATION
 Copyright © 2026 CapyLabo LLC
 
 SOFTWARE
-The original program source (index.html, including JavaScript and CSS,
+The original program source (christmas_card_2026.html, including JavaScript and CSS,
 and motion.yaml) is licensed under the GNU Affero General Public License
 as published by the Free Software Foundation, version 3 or (at your
 option) any later version. This program comes WITHOUT ANY WARRANTY.
 See LICENSE-AGPL-3.0.txt or https://www.gnu.org/licenses/agpl-3.0.html.
 Corresponding program source: capylabo_source.zip, available alongside
 the application. The editable HTML and YAML are also supplied directly.
-The runtime loads separate visual and audio assets from the same folder.
+The runtime loads images and the WAV bundle card_audio.js from the same folder.
 
 ORIGINAL CONTENT
 Concept, art direction, composition, original text, and other
