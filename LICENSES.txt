@@ -1,0 +1,28 @@
+CAPYLABO — STONE ARCH BRIDGE HOLIDAY ANIMATION
+Copyright © 2026 CapyLabo LLC
+
+SOFTWARE
+The original program source (index.html, including JavaScript and CSS,
+and motion.yaml) is licensed under the GNU Affero General Public License
+as published by the Free Software Foundation, version 3 or (at your
+option) any later version. This program comes WITHOUT ANY WARRANTY.
+See LICENSE-AGPL-3.0.txt or https://www.gnu.org/licenses/agpl-3.0.html.
+Corresponding program source: capylabo_source.zip, available alongside
+the application. The editable HTML and YAML are also supplied directly.
+The runtime loads separate visual and audio assets from the same folder.
+
+ORIGINAL CONTENT
+Concept, art direction, composition, original text, and other
+copyrightable original artistic/editorial content by CapyLabo LLC:
+Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0), to the extent copyright subsists and CapyLabo holds it.
+See LICENSE-CC-BY-SA-4.0.txt or https://creativecommons.org/licenses/by-sa/4.0/.
+Artwork was created with AI assistance. This notice does not claim
+exclusive rights in uncopyrightable material and does not grant
+trademark rights.
+
+THIRD-PARTY RECORDINGS
+boiler.wav: Petar Milošević, CC BY-SA 4.0; edited excerpt.
+wheel_preview.wav: Ural-66, CC0 1.0; edited excerpt.
+See audio_credits.txt for source URLs, licenses and modifications.
+Third-party materials retain their original licenses.

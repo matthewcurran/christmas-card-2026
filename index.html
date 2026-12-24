@@ -1,0 +1,1580 @@
+<!doctype html>
+<!-- Copyright © 2026 CapyLabo LLC. Program source: SPDX-License-Identifier: AGPL-3.0-or-later. Content and media: see credits and LICENSES.txt. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapyLabo — Papercut boat animatic — v42</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:12px;background:#091722;color:#e5e9eb}
+.viewer{width:min(100%,1440px);display:grid;gap:12px;position:relative}
+.controls,.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+button,.file-btn{appearance:none;border:1px solid #607487;background:#152837;border-radius:7px;color:#b9c5d0;padding:9px 14px;line-height:1.3;cursor:pointer;font:inherit;font-weight:600;display:inline-flex;gap:7px;align-items:center;justify-content:center}
+button[aria-pressed="true"]{border-color:#ddbe75;background:#293d45;color:#f7e7c4}
+.visibility-dot{height:8px;width:8px;border-radius:50%;border:1px solid currentColor}
+button[aria-pressed="true"] .visibility-dot{background:#f2ce83}
+button:focus-visible,.file-btn:focus-within,input:focus-visible{outline:3px solid #f2ce83;outline-offset:3px}
+.stage{aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(to bottom,#15394f 0 65.27%,#153248 65.28% 100%);border:1px solid #3b5362}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer[hidden]{display:none}
+.camera-plane{position:absolute;inset:0;pointer-events:none}
+.stage.camera-closeup{filter:none!important}
+.stage.camera-closeup .layer.camera-bounded{overflow:hidden;contain:paint}
+.stage.camera-closeup #trees img,.stage.camera-closeup #bridge img,.stage.camera-closeup #basilica img,.stage.camera-closeup #train canvas,.stage.camera-closeup #boat canvas,.stage.camera-closeup #paperBannerArt{filter:none}
+.stage.camera-closeup #trees,.stage.camera-closeup #bridge,.stage.camera-closeup #basilica,.stage.camera-closeup #train,.stage.camera-closeup #boat{filter:var(--edge-glow)}
+.stage.camera-closeup #trees{filter:var(--edge-glow) drop-shadow(3px 4px 3px #04121c80)}
+.stage.camera-closeup #skyline{filter:var(--edge-glow)}
+.stage:not(.final-view){touch-action:manipulation}
+.layer img{position:absolute;display:block;height:auto;user-select:none}
+#skyline{z-index:1}
+#skyline img{width:92%;left:4%;top:12.33%}
+#skyline .lit-windows-mask{filter:none;pointer-events:none}
+#snow{z-index:11}
+#snow canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#capybara .actor.sprite-ready{border:0;background:transparent!important;box-shadow:none;overflow:visible}
+#capybara .actor img{inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+#capybara .actor.sprite-ready img{visibility:visible}
+#capybara .actor.cab-portrait{overflow:hidden;border-radius:8%}
+#capybara .actor.cab-portrait img{left:7%;top:1%;width:86%;height:auto;object-fit:contain}
+.stop-control{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#d3c4a9}
+.stop-control input{width:75px;accent-color:#d6bb79}
+.stop-control[hidden]{display:none}
+#basilica{z-index:0}
+#basilica img{width:11.5%;left:82.5%;bottom:44.5%}
+#water{z-index:2}
+#water img{width:100%;top:65.1%;height:34.9%;object-fit:fill}
+#water canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bridge{z-index:3}
+#bridge img{width:100%;left:0;top:45.42%}
+#smoke,#train{z-index:4}
+#train canvas,#smoke canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#train canvas{filter:var(--edge-glow)}
+#train canvas[hidden],#train .actor[hidden]{display:none}
+#descent{z-index:5}
+#descent .ladder{position:absolute;pointer-events:none;filter:drop-shadow(1px 1px 1px #251f1a);border-left:3px solid #33383a;border-right:3px solid #33383a;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--rung-spacing) - 3px),#9a8370 calc(var(--rung-spacing) - 3px),#434346 calc(var(--rung-spacing) - 2px),#434346 var(--rung-spacing));box-shadow:inset 1px 0 #9a8370,inset -1px 0 #877767}
+#descent .ladder::before,#descent .ladder::after{content:"";position:absolute;left:-6px;right:-6px;height:5px;background:#454343;border-top:1px solid #a58b72;box-shadow:0 2px 1px #35251c}
+#descent .ladder::before{top:12%}#descent .ladder::after{bottom:12%}
+#boat{z-index:6}
+#boatFront{z-index:9}
+#boat canvas,#boatFront canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#boat canvas{filter:var(--edge-glow)}
+#boat canvas[hidden],#boat .actor[hidden],#paperBannerArt[hidden]{display:none!important}
+#paperBannerArt{position:absolute;object-fit:fill;pointer-events:none;filter:var(--edge-glow)}
+#capybara{z-index:7}
+/* Cargo stays behind foreground capybara/boat; only the carried gift
+   follows the conductor in the foreground. Keep one shared Gifts toggle. */
+#gift{z-index:auto}
+#gift .sprite-actor,#gift .delivery-gift.on-train{z-index:5}
+#gift .delivery-gift:not(.on-train){z-index:8}
+#gift .placeholder-gift{z-index:8}
+#trees{z-index:10}
+/* Multi-pass alpha-aware lighting. The tight pass creates a pale rim,
+   while wider amber passes produce a distinctly visible diffuse halo. */
+.stage{
+ --glow-rim:.708;--glow-near:.636;--glow-far:.39;
+ --gift-glow-rim:1;--gift-glow-near:1;--gift-glow-far:.78;
+ --gift-glow-width:5.5px;--gift-glow-halo:13.2px;
+ --edge-glow:drop-shadow(0 0 1.7px rgba(255,241,199,var(--glow-rim))) drop-shadow(0 0 5px rgba(255,195,112,var(--glow-near))) drop-shadow(0 0 12px rgba(255,160,75,var(--glow-far)));
+ --gift-edge-glow:drop-shadow(0 0 1.7px rgba(255,241,199,var(--gift-glow-rim))) drop-shadow(0 0 var(--gift-glow-width) rgba(255,195,112,var(--gift-glow-near))) drop-shadow(0 0 var(--gift-glow-halo) rgba(255,160,75,var(--gift-glow-far)));
+}
+.stage.glow-off{--edge-glow:drop-shadow(0 0 0 transparent);--gift-edge-glow:drop-shadow(0 0 0 transparent)}
+#skyline,#basilica img,#bridge img,.actor{filter:var(--edge-glow)}
+#gift .actor{filter:var(--gift-edge-glow)}
+#trees img{width:100%;height:100%;inset:0;object-fit:fill;filter:var(--edge-glow) drop-shadow(3px 4px 3px #04121c80)}
+.glow-control{display:inline-flex;align-items:center;gap:6px;color:#d3c4a9;font-size:12px}
+.glow-control input{width:72px;accent-color:#d6bb79}
+.glow-control[hidden]{display:none}
+#boat .actor{overflow:visible;background:transparent!important;border:none}
+.hull{position:absolute;inset:0;background:#875637;clip-path:polygon(20% 0,80% 0,100% 29%,91% 59%,73% 86%,50% 100%,27% 86%,9% 59%,0 29%)}
+.hull::after{content:"";position:absolute;inset:8%;background:#53382b;clip-path:polygon(20% 0,80% 0,100% 29%,91% 59%,73% 86%,50% 100%,27% 86%,9% 59%,0 29%)}
+.lantern{position:absolute;left:16%;top:12%;width:7%;aspect-ratio:1;border-radius:50%;background:#fff0b5;box-shadow:0 0 0 1px #b8883d,0 0 12px 3px #ffce715e;z-index:1}
+#gift .placeholder-gift::before,#gift .placeholder-gift::after{position:absolute;content:"";background:#e4bd6b}
+#gift .placeholder-gift::before{left:43%;width:14%;height:100%}
+#gift .placeholder-gift::after{top:42%;height:14%;width:100%}
+#gift .sprite-actor{border:0;background:transparent!important;overflow:visible;transform-origin:bottom center}
+#gift .sprite-actor img{inset:0;width:100%;height:100%;object-fit:contain}
+#gift .placeholder-gift{transform-origin:bottom center}
+#capybara .actor{box-shadow:2px 3px 4px #07172899}
+.actor{position:absolute;border:1px solid #f4d79a;display:flex;align-items:center;justify-content:center;transform-origin:bottom left;color:#f8ecd4;overflow:hidden;font-size:clamp(9px,1.35vw,18px);font-weight:650;white-space:nowrap}
+#capybara .actor{color:#493425}
+.transport{justify-content:stretch}
+.transport input[type=range]{flex:1;min-width:110px;accent-color:#d6bb79}
+.time{font-size:13px;color:#c4d0d6;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
+.file-btn{position:relative;padding:8px 12px;font-size:13px}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.status{font-size:12px;color:#91a6b7;text-align:center;min-height:1.25em;margin:0}
+.status.error{color:#ffc2a6}
+@media(max-width:520px){body{padding:8px}.viewer{gap:8px}button,.file-btn{padding:7px 9px;font-size:13px}.controls{gap:5px}.transport{gap:5px}}
+/* Each pleat is foreshortened from a shared physical hinge on the boat lamp. */
+#openGift{position:absolute;z-index:20;padding:0;transform:none;border:0;background:none;box-shadow:none;display:none;filter:drop-shadow(0 3px 4px #06152199);cursor:pointer;overflow:visible}
+#openGift.visible{display:block;background:transparent;box-shadow:none}
+#openGiftNear{position:absolute;z-index:18;display:none;border:0;background:transparent;box-shadow:none;padding:0;cursor:pointer}
+#openGiftNear.visible{display:block}
+#openGiftGlow{position:absolute;display:none;z-index:19;pointer-events:none;border-radius:3px;box-shadow:0 0 0 3px #fff4c4,0 0 18px 9px #ffcb57,0 0 42px 16px #ff9b32bb}
+#gift .delivery-gift.action-glow{animation:giftPulse var(--action-period,1.85s) ease-in-out infinite}
+@keyframes giftPulse{0%,100%{filter:var(--gift-edge-glow) drop-shadow(0 0 3px #ffdc88) drop-shadow(0 0 7px #ffb647)}50%{filter:var(--gift-edge-glow) drop-shadow(0 0 7px #fff4ca) drop-shadow(0 0 17px #ffb647) drop-shadow(0 0 23px #ff9b32)}}
+@media(prefers-reduced-motion:reduce){#gift .delivery-gift.action-glow{animation:none;filter:var(--gift-edge-glow) drop-shadow(0 0 9px #ffca68)}}
+
+
+@keyframes bannerPulse{0%,100%{opacity:.58}50%{opacity:1}}
+@keyframes faxPulse{0%,100%{opacity:.58}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#openGiftGlow.visible,#faxLink.lit #faxLinkHalo,#faxLink.lit #faxLinkBloom{animation:none;opacity:.82}}
+
+#openGift:disabled{cursor:default;opacity:1}
+#openGift:active,#openGiftNear:active{background:transparent}
+#giftCloseup{position:absolute;inset:0;z-index:22;display:none;pointer-events:none}
+#giftCloseup img{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 3px 4px #0007)}
+#giftCloseup [hidden]{display:none!important}
+#faxMachine{filter:none!important}
+#faxPaper{position:absolute;overflow:visible;pointer-events:none;filter:drop-shadow(1px 2px 2px #2d170944)}
+#faxLink{pointer-events:none;cursor:inherit}
+#faxLink.ready{pointer-events:auto}
+#faxLink.ready #faxLinkHit{pointer-events:all;cursor:pointer}
+#faxLink.ready #faxLinkURLHit{pointer-events:all;cursor:pointer}
+.stage.fax-expanded #faxLink.ready{cursor:default}
+.stage.fax-expanded #faxLink.ready #faxLinkHit{cursor:default}
+.stage.fax-expanded #faxLink.ready #faxLinkURLHit{cursor:pointer}
+#faxLink #faxLinkHalo,#faxLink #faxLinkBloom{opacity:0;pointer-events:none}
+#faxLink.lit #faxLinkHalo,#faxLink.lit #faxLinkBloom{animation:faxPulse var(--action-period,1.85s) ease-in-out infinite}
+.stage:not(.fax-expanded) #faxLink.ready:hover #faxLinkHalo,#faxLink.ready:has(#faxLinkURLHit:hover) #faxLinkHalo,#faxLink.ready:focus-visible #faxLinkHalo{opacity:1;animation:none}
+
+/* Playback controls live over the scene, never below it. */
+#controlPopup{position:fixed;z-index:50;inset:0;display:grid;place-items:center;background:#06131d55;padding:12px;overflow:auto;align-content:safe center}
+#controlPopup[hidden],#replay[hidden],#restartRow[hidden]{display:none!important}
+.viewer:has(#controlPopup:not([hidden])) #gift .delivery-gift.action-glow,.viewer:has(#controlPopup:not([hidden])) #faxLink.lit rect{animation-play-state:paused!important}
+.control-panel{width:min(420px,100%);padding:20px;display:grid;gap:14px;background:#142b27f5;border:1px solid #b6a475;border-radius:10px;box-shadow:0 12px 48px #06131d88;color:#f4e8ca}
+.control-panel h1{font:600 22px Georgia,serif;margin:0;text-align:center}
+.control-panel button,.control-panel .file-btn,#replay{background:#193b32;border-color:#a69565;color:#f5e8c8}
+.control-panel #play{background:#d8c28b;color:#18362d;font-size:19px;width:100%;padding:12px}
+.control-panel .transport{justify-content:center}
+.control-panel .status:empty{display:none}
+.app-credits{border-top:1px solid #a6956555;padding-top:10px;text-align:center;font-size:12px;color:#d2c9ad;display:grid;gap:6px}
+.app-credits .credit-line{font-size:12px;color:#e7d7ad;font-weight:600}
+.app-credits .credit-summary{display:grid;gap:3px;line-height:1.35;font-size:11px;color:#d2c9ad}
+.app-credits summary{cursor:pointer;color:#f1daa1;font-weight:600;width:max-content;max-width:100%;margin:auto}
+.app-credits summary:focus-visible,.app-credits a:focus-visible{outline:2px solid #f2ce83;outline-offset:3px}
+.app-credits a{color:#f1daa1;text-decoration:underline;text-underline-offset:2px}
+.app-credits .credit-copy{text-align:left;font-size:12px;line-height:1.5;padding:5px 4px 2px;max-height:min(32vh,250px);overflow:auto;overscroll-behavior:contain}
+.app-credits h2{font-size:13px;margin:9px 0 3px}.app-credits p{margin:6px 0}
+.app-credits .source-link{font-size:11px;justify-self:center}
+#replay{position:absolute;z-index:25;transform:translateX(-50%);font-size:clamp(10px,1.25vw,17px);padding:.45em 1.15em;box-shadow:0 3px 9px #07141c99;white-space:nowrap}
+@media(max-width:600px){.control-panel{padding:10px;gap:7px}.control-panel h1{font-size:17px}.control-panel #play{font-size:15px;padding:7px}.control-panel .status{font-size:10px}.control-panel .transport{gap:4px}.control-panel button,.control-panel .file-btn{padding:5px 8px;font-size:11px}}
+
+/* Two explicit labels, with a sliding selection behind the active state. */
+.control-panel #sound{position:relative;isolation:isolate;display:inline-grid;grid-template-columns:1fr 1fr;gap:0;padding:3px;border-radius:22px;background:#101f20;border-color:#897d5d;white-space:nowrap}
+#sound::before{content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:20px;background:#dcc68f;transition:transform .18s ease}
+#sound[aria-checked="true"]::before{transform:translateX(100%)}
+#sound span{padding:6px 10px;text-align:center;font-size:12px}
+#sound[aria-checked="false"] span:first-child,#sound[aria-checked="true"] span:last-child{color:#18362d}
+.stage.final-view{touch-action:none;cursor:default}
+.stage.final-view.dragging,.stage.final-view.dragging *{cursor:grabbing!important}
+
+</style>
+</head>
+<body>
+<div class="viewer">
+  <main class="stage" aria-label="Minneapolis paper-cut animation preview">
+    <div class="layer" id="skyline"><img src="skyline.png" alt="Minneapolis skyline with Wells Fargo Center and Gold Medal Flour" draggable="false"><img class="lit-windows-mask" src="skyline_lights_off.png" alt="" draggable="false"></div>
+    <div class="layer" id="basilica"><img src="basilica.png" alt="Flat paper-cut Basilica dome with a square three-window base" draggable="false"></div><div class="layer" id="water"><img src="water.png" alt="Dark river surface without a visible horizon" draggable="false"><canvas id="reflections" width="1280" height="720" aria-hidden="true"></canvas></div><div class="layer" id="bridge"><img src="bridge.png" alt="Straight stone arch railway bridge" draggable="false"></div>
+    <div class="layer" id="smoke"><canvas id="smokeCanvas" width="1280" height="720" aria-label="Paper-cut steam"></canvas></div>
+    <div class="layer" id="train"><canvas id="trainCanvas" width="1280" height="720" aria-label="Locomotive, wagons and animated running gear"></canvas><div class="actor" aria-label="Train placeholder">TRAIN</div></div>
+    <div class="layer" id="descent"><span class="ladder" role="img" aria-label="Iron safety ladder fixed to the bridge pier"></span></div><div class="layer" id="boat"><canvas id="boatCanvas" width="2560" height="1440" aria-label="Rowboat with animated oars"></canvas><img id="paperBannerArt" src="paper_banner.png" alt="Click to open box" draggable="false" hidden><div class="actor" aria-label="Rowboat placeholder"><div class="hull"></div><div class="lantern" aria-label="Boat lantern"></div></div></div><div class="layer" id="capybara"><div class="actor" aria-label="Capybara conductor"><img alt="Capybara conductor" draggable="false"></div></div>
+    <div class="layer" id="gift">
+      <div class="actor sprite-actor" data-track="gift_cantonese"><img alt="Cantonese gift" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_spanish"><img alt="Salvadoran painted travel trunk" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_german"><img alt="Salzburg ribbon-tied gift" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_nepali"><img alt="Nepali lokta-wrapped manuscript" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_arabic"><img alt="Khayamiya-wrapped qalamdan" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_telugu"><img alt="Telugu gift" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_cameroon"><img alt="Cameroonian ndop-wrapped book" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_hindi"><img alt="Hindi gift" draggable="false"></div>
+      <div class="actor sprite-actor" data-track="gift_mandarin"><img alt="Mandarin gift" draggable="false"></div>
+      <div class="actor sprite-actor delivery-gift" data-track="gift"><img alt="Striped Japanese furoshiki parcel" draggable="false"></div>
+    </div><div class="layer" id="trees"><img src="trees.png" alt="Close snow-covered foreground branches framing the scene" draggable="false"></div>
+    <div class="layer" id="boatFront"><canvas id="boatFrontCanvas" width="1280" height="720" aria-hidden="true"></canvas></div>
+    <div class="layer" id="snow"><canvas id="snowCanvas" width="1280" height="720" aria-label="Falling paper snow"></canvas></div>
+    <div id="openGiftGlow" aria-hidden="true"></div>
+    <button id="openGiftNear" type="button" aria-label="Open the Japanese gift"></button><button id="openGift" type="button" aria-label="Click to open box"></button>
+    <div id="giftCloseup"><img id="unwrapImg" alt="Japanese gift being unwrapped"><img id="jubakoLid" src="jubako_lid.png" alt="" hidden><img id="faxMachine" src="fax_machine.png" alt="Ivory vintage Japanese fax machine inside the jubako" hidden>
+      <svg id="faxPaper" viewBox="0 0 640 480" preserveAspectRatio="none" hidden role="group" aria-label="有限責任会社 カピラボ, CapyLabo LLC. Dear Valued Friend, Your personalized Japanese lesson awaits: capylabo.com. Sincerely, CapyLabo LLC.">
+        <defs>
+          <linearGradient id="paperTone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d8cbb4"/><stop offset=".10" stop-color="#fff7e6"/><stop offset="1" stop-color="#f2e8d4"/>
+          </linearGradient>
+          <linearGradient id="slotShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#725a34" stop-opacity=".26"/><stop offset="1" stop-color="#725a34" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="faxBloomFilter" x="-50%" y="-130%" width="200%" height="360%"><feGaussianBlur stdDeviation="4.2"/></filter>
+          <clipPath id="sheetClip"><path id="sheetClipPath"/></clipPath>
+        </defs>
+        <path id="paperShape" fill="url(#paperTone)" stroke="#d0bb99" stroke-width=".7"/>
+        <g clip-path="url(#sheetClip)">
+          <g id="faxPrint">
+            <image id="faxPageArt" href="fax_page.png" preserveAspectRatio="none"/>
+            <a id="faxLink" href="https://lang.capylabo.com" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-label="Open your personalized Japanese lesson at capylabo.com">
+              <rect id="faxLinkBloom" rx="4" fill="#ffb638" fill-opacity=".62" stroke="#ffb638" stroke-width="4" filter="url(#faxBloomFilter)"/>
+              <rect id="faxLinkHalo" rx="3" fill="#ffda68" fill-opacity=".24" stroke="#ffb62d" stroke-width="2.6"/>
+              <path id="faxLinkHit" fill="transparent"/>
+              <rect id="faxLinkURLHit" fill="transparent" pointer-events="none"/>
+            </a>
+          </g>
+          <rect id="faxCurlShadow" x="255" y="87" width="202" height="27" fill="url(#slotShade)" pointer-events="none"/>
+        </g>
+      </svg></div>
+    <button id="replay" type="button" hidden>Replay</button>
+  </main>
+  <div id="controlPopup" role="dialog" aria-label="Animation controls">
+    <section class="control-panel">
+      <h1>CapyLabo</h1>
+      <button id="play" type="button">Play</button>
+      <div class="transport" role="group" aria-label="Animation settings">
+        <button id="sound" type="button" role="switch" aria-checked="true" aria-label="Sound"><span>Sound OFF</span><span>Sound ON</span></button>
+
+      </div>
+
+      <div id="restartRow" class="transport" hidden><button id="restart" type="button">Restart</button></div>
+      <footer class="app-credits">
+        <div class="credit-line">© 2026 CapyLabo LLC</div>
+        <div class="credit-summary">
+          <span>Original art &amp; content · CC BY-SA 4.0</span>
+          <span>Software · AGPL v3+</span>
+          <span><strong>Audio</strong> · Steam: Petar Milošević · Wheels: Ural-66</span>
+        </div>
+        <details id="creditDetails">
+          <summary>Credits &amp; licenses</summary>
+          <div class="credit-copy">
+            <p><strong>CapyLabo LLC</strong> — concept, art direction, composition, animation design and original content. Artwork created with AI assistance.</p>
+            <p>Copyrightable original visual and editorial content is licensed under <a href="LICENSE-CC-BY-SA-4.0.txt" download>CC BY-SA 4.0</a>. The software (HTML, JavaScript and motion YAML) is licensed under <a href="LICENSE-AGPL-3.0.txt" download>GNU AGPL v3 or later</a>. Both licenses permit commercial use under their respective terms. No warranty is provided. Third-party materials retain their own licenses.</p>
+            <h2>Sound recordings</h2>
+            <p><strong>Steam locomotive:</strong> “Steam train at station”, Petar Milošević (Wikimedia Commons), CC BY-SA 4.0. Audio extracted, trimmed, filtered, level-adjusted and crossfaded. Adapted boiler recording remains CC BY-SA 4.0.</p>
+            <p><strong>Railway wheels:</strong> “Стук колёс поезда”, Ural-66 (Wikimedia Commons), CC0 1.0. Trimmed, filtered, level-adjusted and crossfaded.</p>
+            <p><a href="audio_credits.txt" download>Recording sources &amp; attribution</a> · <a href="LICENSES.txt" download>License notice</a></p>
+          </div>
+        </details>
+        <a class="source-link" href="capylabo_source.zip" download>Download source code (AGPL)</a>
+      </footer>
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <p class="status error" id="assetStatus" hidden></p>
+</div>
+<!-- Offline fallback snapshot of motion.yaml. Served copies read the external file. -->
+<script type="text/plain" id="default-yaml"># Copyright © 2026 CapyLabo LLC. SPDX-License-Identifier: AGPL-3.0-or-later
+# CapyLabo close-up animatic, v42. — wheel-less train, rotating gear, smoke.
+# Canvas: 1280 x 720, origin top-left. Object anchor = bottom-left.
+# Keyframe = [time_s, x_px, y_px, scale, ease_to_next, parent_id].
+# Coordinates are parent-local if parent_id is nonempty.
+version: 42
+canvas: [1280, 720]
+duration_s: 33
+rail_y: 470
+# Visual time is sampled separately from continuous audio and physical motion.
+stop_motion_default: true
+stop_motion_fps: 5
+stop_motion_fps_range: [2, 8]
+smoke_fps_ratio: 0.6666667
+reflection_fps_ratio: 0.6666667
+registration_jitter_px: 0.35
+lighting_flicker: 0.018
+snow_count: 88
+snow_seed: 812
+# Warm boiler ambience; duck gently below effects and independently of stop-motion FPS.
+ambient_idle_timeout_s: 60
+boiler_ambient_duck_ratio: 0.25
+boiler_ambient_attack_s: 0.14
+boiler_ambient_release_s: 0.65
+# Post-arrival interactivity; separate from autonomous timeline.
+banner_sprite: "paper_banner.png"
+banner_label: "Click to open box"
+banner_fold_s: 3.0
+# Quick reverse fold starts just before the approach ends and overlaps the unwrapping.
+banner_close_s: 0.85
+banner_close_lead_s: 0.35
+banner_start_s: 29.7
+banner_panels: 8
+banner_width: 72
+banner_height: 24
+gift_open_hit_padding: [46, 40]
+# Render boat/lamp canvas at twice logical scene resolution; unfolded banner uses original PNG directly.
+boat_canvas_pixel_ratio: 2
+# Pulse interactive paper edges only while they are actionable.
+action_glow_color: "#ffd477"
+action_glow_period_s: 1.85
+# Iron ladder: x, y, width, height, rung spacing in scene pixels.
+ladder_rect: [625, 455, 26, 205, 15]
+approach_s: 1.45
+unwrap_frame_s: 0.38
+lid_slide_s: 0.13
+lid_sprite: "jubako_lid.png"
+# Position and size in the normalized 640x480 opening sprite coordinate system.
+unwrap_anchor: [320,350,380]
+lid_rect: [130,50,351,195]
+lid_slide_px: 360
+# Fax body and paper use the same 640x480 opening sprite coordinates.
+fax_sprite: "fax_machine.png"
+fax_rect: [143, 20, 344.4, 229.6]
+fax_box_rim_y: 225
+# [center x, outlet y, initial paper width, final paper width, full feed length]
+fax_paper_geometry: [343.08, 91.34, 144.32, 157.44, 209.1]
+fax_page_sprite: "fax_page.png"
+# Normalized page art position; calibrated after the final illustration.
+fax_page_rect: [261.408, 85.764, 163.344, 223.04]
+fax_link_rect: [299.402, 208.62, 112.283, 19.662]
+fax_hit_rect: [278.3, 206.96, 130.38, 23.78]
+fax_delay_s: 0.45
+fax_feed_s: 3.6
+fax_feed_steps: 12
+# Finished sheet detaches from the slot, floats to the right, and triples both dimensions.
+fax_float_delay_s: 0.25
+fax_float_s: 1.75
+fax_float_scale: 3.65854
+fax_float_center: [1040,355]
+# Final scene camera offset bounds (scene pixels), and paper return duration.
+final_view_zoom_limit: 2.6
+# Ear-only hover response for the presentation pose: inward folds exclusively.
+ear_wiggle_fps: 5
+ear_hover_radius: 0.14
+ear_hover_cooldown_s: 0.45
+ear_wiggle_sprites: ["capy_ear_only_01.png","capy_ear_only_02.png","capy_lift_02.png","capy_ear_only_01.png","capy_ear_only_02.png","capy_lift_02.png"]
+# Hold to fast-forward until the fax is fully printed.
+fast_forward_hold_s: 0.35
+fast_forward_rate: 2
+final_view_drag_limit: [38,24]
+fax_return_s: 1.25
+wheel_preview_sound: "wheel_preview.wav"
+wheel_preview_volume: 0.34
+# Keep snowfall moving throughout the approach and final interactive sequence.
+closeup_snow_scale: 2.45
+fax_sound: "fax_feed.wav"
+fax_volume: 0.42
+gift_card_text: "Your personalized Japanese lesson awaits: capylabo.com"
+unwrap_sprites: ["jubako_01.png", "jubako_02.png", "jubako_03.png", "jubako_04.png", "jubako_05.png", "jubako_06.png", "jubako_07.png", "jubako_08.png", "jubako_09.png"]
+gift_url: "https://lang.capylabo.com"
+tracks:
+  train:
+    # Scene anchor = left edge of full train at rail height, not artwork bottom.
+    # Body artwork: latest wheel-less paper-cut train, 2172 x 724 source pixels.
+    # Wheel baseline is calibrated to the new wide open-side cargo cars.
+    size: [891.174, 226.44]
+    color: "#9b3646"
+    sprite: "train.png"
+    source_size: [2172, 724]
+    source_scale: 0.34
+    source_rail_y: 666
+    # Body anchor, cabin opening, wagon decks and chimney in SOURCE image pixels,
+    # relative to top-left of untrimmed train.png. Do not alpha-trim train.png.
+    body_origin: [0, 0]
+    cab_window: [2036.1, 255, 137, 134]
+    # Artwork stretch: wagon source cut x, floor source y, original top, extended top.
+    wagon_stretch: [1497, 483, 160, 194]
+    wagon_horizontal_scale: 1.3
+    # Gold railway lettering on the fixed lower wagon panels (source pixels).
+    wagon_lettering: "capylabo"
+    wagon_letter_positions: [[507.0, 536], [1475.5, 536]]
+    wagon_letter_size: 38
+    wagon_letter_spacing: 9
+    wagon_letter_color: "#d9ba76"
+    wagon_decks: [[100.1, 483, 924.3], [1066.0, 483, 1891.5]]
+    chimney_outlet: [2460.1, 177]
+    # Wheel = [id, sprite, source_center_x, source_center_y, source_radius,
+    #          crankpin_radius_fraction, initial_angle_deg].
+    # Each center_y + radius = source_rail_y. Paint wheels over the front
+    # chassis/splashers, then paint the connecting rod over the driving wheels.
+    # For a rightward train, angle_rad = traveled_scene_distance / scene_radius.
+    # The two large wheels share phase and rotate clockwise (screen y grows down).
+    wheels: [["rear_wagon_left", "wheel_small.png", 217.1, 600, 66, 0, 0], ["rear_wagon_right", "wheel_small.png", 806.0, 600, 66, 0, 0], ["front_wagon_left", "wheel_small.png", 1183.0, 600, 66, 0, 0], ["front_wagon_right", "wheel_small.png", 1770.6, 600, 66, 0, 0], ["driver_rear", "wheel_large.png", 2145.1, 578, 88, 0.66, 0], ["driver_front", "wheel_large.png", 2329.1, 578, 88, 0.66, 0], ["leading", "wheel_small.png", 2509.1, 609, 57, 0, 0]]
+    # Rod: pair of wheel IDs and normalized endpoint centers in the trimmed
+    # connecting_rod.png asset. Both crankpins have equal angular phase.
+    # Rod art must scale so bearing centers land exactly on moving crankpins.
+    connecting_rods: [["connecting_rod.png","driver_rear","driver_front",[0.12,0.5],[0.88,0.5]]]
+    # Smoke starts at the chimney world location at the instant of emission.
+    # Once emitted, puffs rise in world space and do NOT remain train children.
+    smoke_sprites: ["smoke_01.png","smoke_02.png","smoke_03.png","smoke_04.png","smoke_05.png","smoke_06.png"]
+    smoke_stage_age_fraction: [0,0.12,0.28,0.48,0.70,0.88]
+    smoke_stage_width_px: [11,17,25,33,39,44]
+    smoke_emit_interval_s: 0.43
+    smoke_lifetime_s: 2.8
+    # World-space movement in scene px/s (x,y), gentle backward drift and rise.
+    smoke_velocity: [-29,-24]
+    # [initial opacity, full opacity time fraction, fade begins, final opacity].
+    smoke_opacity: [0.45,0.12,0.48,0]
+    smoke_rotation_jitter_deg: 9
+    smoke_scale_jitter: 0.12
+    smoke_seed: 729
+    # Exhaust beat distance is 2*pi*driver_radius / beats_per_revolution.
+    chuff_samples: ["chuff_01.wav","chuff_02.wav","chuff_03.wav","chuff_04.wav"]
+    chuff_beats_per_revolution: 4
+    chuff_driver: "driver_rear"
+    chuff_volume: 0.34
+    keyframes:
+      # Entire locomotive and wagons offscreen while whistle begins.
+      - [0,-910,470,1,"hold",""]
+      - [1.1,-910,470,1,"brake_approach",""]
+      - [9.85,273.22086,470,1,"ease_out",""]
+      # Front bumper remains near x=1170, towards the right edge.
+      - [10,279.306,470,1,"hold",""]
+      - [33,279.306,470,1,"hold",""]
+  boat:
+    size: [100, 55]
+    color: "#835436"
+    sprite: "boat.png"
+    oar_sprite: "oar.png"
+    lamp_head_sprite: "lamp_head.png"
+    lamp_foot_sprite: "lamp_foot.png"
+    # Lamp post: horizontal anchor, base local y, height.
+    lamp_mount: [23, -40, 47]
+    # Banner hinges around the lamp shaft, measured upward from the base.
+    # The compressed paper accordion IS the entire shaft between the housing and socket.
+    lamp_head_fraction: 0.390173
+    lamp_foot_fraction: 0.118497
+    # Boat local coordinates relative to bottom-left, before depth scaling.
+    # Rowlocks are aligned to the two paper U-shaped fittings in boat.png.
+    oar_locks: [[11.4,-37.7],[88.4,-37.7]]
+    oar_length: 65
+    oar_pivot_fraction: 0.30
+    # Right oar swings down/away; left oar uses the mirrored transform.
+    stroke_period_s: 1.4
+    stroke_angle_deg: [12,18]
+    stroke_times: [20.2, 24.4]
+    # Two omitted rowing cycles; hold the seated rower during unpowered glide.
+    coast_end_s: 27.2
+    stroke_ramp_s: 0.45
+    # Foreground rim cutout polygon in normalized boat image coordinates.
+    front_rim_polygon: [[0,0.47],[0.075,0.47],[0.18,0.53],[0.28,0.58],[0.5,0.648],[0.72,0.58],[0.82,0.53],[0.925,0.47],[1,0.47],[1,1],[0,1]]
+    rower_sprite: "capy_row.png"
+    # Left/right grip centers and common vertical grip height in seated art.
+    rower_grips: [0.085,0.915,0.59]
+    rower_size_ratio: 0.96
+    keyframes:
+      - [0,590,675,1,"hold",""]
+      # Preserve the original acceleration until the midpoint; then a
+      # continuous-velocity eased glide after the last of three strokes.
+      - [20.2,590,675,1,"ease_in_out",""]
+      - [27.2,365,850,5.4,"hold",""]
+      - [33,365,850,5.4,"hold",""]
+  capybara:
+    size: [44, 66]
+    color: "#dfae66"
+    pose_sprites: ["capy_cab.png","capy_walk_01.png","capy_walk_02.png","capy_climb_01.png","capy_climb_02.png","capy_present.png","capy_row.png","capy_lift_01.png","capy_lift_02.png"]
+    walk_step_px: 13
+    climb_step_px: 12
+    lift_pose_times: [28.0,28.65]
+    pickup_pose_times: [15.35,15.6,16.0153]
+    pose_times: [13.21,18.3,20.01]
+    cab_reaction: [[0,0,0,0],[9.85,0,0,0],[10,4.5,1.2,6],[10.2,3.2,1.8,4],[10.4,-2.1,0.6,-3],[10.6,0.9,0,1.3],[10.8,0,0,0],[33,0,0,0]]
+    keyframes:
+      # The conductor braces during braking and waits in the cab until the parcels settle.
+      - [0,693.694,-65,1,"hold","train"]
+      - [13.2,693.694,-65,1,"hold","train"]
+      - [13.21,973,405,1,"ease_out",""]
+      - [13.55,939,375,1,"ease_in",""]
+      - [13.95,906,408,1,"linear",""]
+      # Traverse the two low cargo decks towards the Japanese parcel.
+      - [14.3,880,404,1,"linear",""]
+      - [14.65,854,404,1,"linear",""]
+      - [15.0,837,382,1,"linear",""]
+      - [15.6,795.2807,362.0786,1,"hold",""]
+      - [16.0,795.2807,362.0786,1,"linear",""]
+      # Descend from rear wagon, then walk to existing pier/rope.
+      - [16.5367,752,405,1,"ease_in_out",""]
+      - [17.3033,645.0,470.0,1,"linear",""]
+      - [17.84,606.0,466.0,1,"linear",""]
+      - [18.3,625,470,1,"linear",""]
+      # Descend along central pier.
+      - [20,625,637,1,"hold",""]
+      - [20.01,35,-38,1,"ease_in_out","boat"]
+      - [20.2,25,-22,1,"hold","boat"]
+      - [27.2,25,-22,1,"ease_out","boat"]
+      - [27.65,28,-27,1,"hold","boat"]
+      - [28.25,28,-27,1,"ease_out","boat"]
+      - [28.5,28,-30,1,"ease_in_out","boat"]
+      - [28.9,28,-27,1,"hold","boat"]
+      - [33,28,-27,1,"hold","boat"]
+  # Front wagon: Nepal stands by the right end, Cameroon slides until it contacts Nepal; Japan rides Cameroon.
+  # Rear wagon: horizontal Telugu and Arabic support Hindi and Mandarin.
+  # support_contacts = [left gift, top-edge fraction, right gift, top-edge fraction, center fraction].
+  # Contact outlines sample the opaque PNG silhouette as normalized [x,y] points.
+  # Telugu omits the soft decorative end knot from its load-bearing body.
+  # brake_slide = [time, horizontal offset]; base offsets act together.
+  # contact_mount = [support gift, unrotated x offset, resting rotation].
+  # mount_slide and mount_rock are clamped local keyframes: displacement and rotation after contact.
+  gift_cantonese:
+    size: [76, 25.175]
+    color: "#c93631"
+    sprite: "gift_cantonese.png"
+    sprite_bounds: [33, 94, 1914, 634, 1983, 793]
+    rattle: [9.85, 10.6, 0.8, 0, 1.5, 1, 1.2, -1.4]
+    contact_outline: [[0.0,0.1057],[0.0209,0.0599],[0.0418,0.0142],[0.0627,0.0],[0.0831,0.0],[0.104,0.0],[0.1249,0.0],[0.1458,0.0],[0.1667,0.0],[0.1876,0.0],[0.2085,0.0],[0.2288,0.0],[0.2497,0.0],[0.2706,0.0],[0.2915,0.0],[0.3124,0.0],[0.3333,0.0],[0.3542,0.0],[0.3746,0.0],[0.3955,0.0],[0.4164,0.0],[0.4373,0.0],[0.4582,0.0],[0.4791,0.0],[0.5,0.0],[0.5204,0.0],[0.5413,0.0],[0.5622,0.0],[0.5831,0.0],[0.604,0.0],[0.6249,0.0],[0.6452,0.0],[0.6661,0.0],[0.687,0.0],[0.7079,0.0],[0.7288,0.0],[0.7497,0.0],[0.7706,0.0],[0.791,0.0],[0.8119,0.0],[0.8328,0.0],[0.8537,0.0],[0.8746,0.0],[0.8955,0.0],[0.9164,0.0],[0.9368,0.0],[0.9577,0.0158],[0.9786,0.0599],[0.9995,0.123],[0.9995,0.2366],[0.9786,0.8896],[0.9577,0.9448],[0.9368,0.9937],[0.9164,0.9953],[0.8955,0.9953],[0.8746,0.9953],[0.8537,0.9953],[0.8328,0.9953],[0.8119,0.9953],[0.791,0.9953],[0.7706,0.9953],[0.7497,0.9953],[0.7288,0.9953],[0.7079,0.9937],[0.687,0.9953],[0.6661,0.9953],[0.6452,0.9953],[0.6249,0.9953],[0.604,0.9953],[0.5831,0.9953],[0.5622,0.9953],[0.5413,0.9953],[0.5204,0.9953],[0.5,0.9953],[0.4791,0.9953],[0.4582,0.9953],[0.4373,0.9953],[0.4164,0.9953],[0.3955,0.9937],[0.3746,0.9953],[0.3542,0.9937],[0.3333,0.9953],[0.3124,0.9953],[0.2915,0.9953],[0.2706,0.9937],[0.2497,0.9953],[0.2288,0.9937],[0.2085,0.9968],[0.1876,1.0],[0.1667,1.0],[0.1458,1.0],[0.1249,0.9953],[0.104,0.9937],[0.0831,0.9953],[0.0627,0.9937],[0.0418,0.9448],[0.0209,0.8896],[0.0,0.2397]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,370,-62.22,1,"hold","train"]
+      - [33,370,-62.22,1,"hold","train"]
+  gift_spanish:
+    size: [123, 44.5638]
+    color: "#a95031"
+    sprite: "gift_spanish.png"
+    sprite_bounds: [15, 58, 1914, 702, 1944, 809]
+    rattle: [9.85, 10.6, 0.6, 0, 1.5, 1, 1.2, -1.3]
+    contact_outline: [[0.0,0.2863],[0.0209,0.2293],[0.0418,0.0114],[0.0627,0.0114],[0.0831,0.0114],[0.104,0.0014],[0.1249,0.0014],[0.1458,0.0114],[0.1667,0.0114],[0.1876,0.0114],[0.2085,0.0114],[0.2288,0.0114],[0.2497,0.0114],[0.2706,0.0114],[0.2915,0.0114],[0.3124,0.0114],[0.3333,0.0114],[0.3542,0.0114],[0.3746,0.0114],[0.3955,0.0114],[0.4164,0.0114],[0.4373,0.0114],[0.4582,0.0114],[0.4791,0.01],[0.5,0.01],[0.5204,0.0114],[0.5413,0.0114],[0.5622,0.0114],[0.5831,0.0114],[0.604,0.0114],[0.6249,0.0114],[0.6452,0.0114],[0.6661,0.0114],[0.687,0.0114],[0.7079,0.0114],[0.7288,0.0114],[0.7497,0.0014],[0.7706,0.0],[0.791,0.01],[0.8119,0.0114],[0.8328,0.01],[0.8537,0.0114],[0.8746,0.0014],[0.8955,0.0],[0.9164,0.01],[0.9368,0.0114],[0.9577,0.0114],[0.9786,0.2279],[0.9995,0.2821],[0.9995,0.3276],[0.9786,0.3818],[0.9577,0.9915],[0.9368,0.9915],[0.9164,0.9915],[0.8955,1.0],[0.8746,0.9986],[0.8537,0.9915],[0.8328,0.9915],[0.8119,0.9915],[0.791,0.9915],[0.7706,1.0],[0.7497,1.0],[0.7288,0.9915],[0.7079,0.9915],[0.687,0.9915],[0.6661,0.9915],[0.6452,0.9915],[0.6249,0.9915],[0.604,0.9915],[0.5831,0.9915],[0.5622,0.9915],[0.5413,0.9915],[0.5204,0.9915],[0.5,0.9915],[0.4791,0.9915],[0.4582,0.9915],[0.4373,0.9915],[0.4164,0.9915],[0.3955,0.9915],[0.3746,0.9915],[0.3542,0.9915],[0.3333,0.9915],[0.3124,0.9915],[0.2915,0.9915],[0.2706,0.9915],[0.2497,0.9915],[0.2288,0.9915],[0.2085,0.9915],[0.1876,0.9915],[0.1667,0.9915],[0.1458,0.9915],[0.1249,0.9986],[0.104,1.0],[0.0831,0.9915],[0.0627,0.9915],[0.0418,0.9915],[0.0209,0.3818],[0.0,0.3063]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,446,-62.22,1,"hold","train"]
+      - [33,446,-62.22,1,"hold","train"]
+  gift_german:
+    size: [66, 25.871]
+    color: "#cbb779"
+    sprite: "gift_german.png"
+    sprite_bounds: [217, 17, 1740, 682, 2172, 724]
+    rattle: [9.85, 10.6, 1.0, 0, 1.5, 1, 1.2, -1.2]
+    contact_outline: [[0.0,0.0821],[0.0207,0.044],[0.0414,0.0249],[0.0626,0.0117],[0.0833,0.0132],[0.104,0.0117],[0.1247,0.0073],[0.146,0.0],[0.1667,0.0103],[0.1874,0.0132],[0.208,0.0073],[0.2293,0.0235],[0.25,0.0073],[0.2707,0.0059],[0.2914,0.0117],[0.3121,0.0132],[0.3333,0.0132],[0.354,0.0249],[0.3747,0.0249],[0.3954,0.0249],[0.4167,0.0249],[0.4374,0.0249],[0.458,0.0249],[0.4787,0.0249],[0.4994,0.0249],[0.5207,0.0249],[0.5414,0.0249],[0.5621,0.0249],[0.5828,0.0249],[0.604,0.0249],[0.6247,0.0249],[0.6454,0.0249],[0.6661,0.0249],[0.6874,0.0249],[0.708,0.0249],[0.7287,0.0249],[0.7494,0.0249],[0.7701,0.0249],[0.7914,0.0249],[0.8121,0.0249],[0.8328,0.0249],[0.8534,0.0249],[0.8747,0.0249],[0.8954,0.0249],[0.9161,0.0249],[0.9368,0.0249],[0.958,0.0249],[0.9787,0.0455],[0.9994,0.0865],[0.9994,0.9839],[0.9787,0.9927],[0.958,0.9927],[0.9368,0.9927],[0.9161,0.9927],[0.8954,0.9927],[0.8747,0.9927],[0.8534,0.9927],[0.8328,0.9927],[0.8121,0.9927],[0.7914,0.9927],[0.7701,0.9927],[0.7494,0.9927],[0.7287,0.9927],[0.708,0.9941],[0.6874,0.9927],[0.6661,0.9927],[0.6454,0.9927],[0.6247,0.9941],[0.604,0.9927],[0.5828,0.9927],[0.5621,0.9927],[0.5414,0.9927],[0.5207,0.9927],[0.4994,0.9941],[0.4787,0.9927],[0.458,0.9927],[0.4374,0.9927],[0.4167,0.9941],[0.3954,0.9927],[0.3747,0.9941],[0.354,0.9941],[0.3333,0.9941],[0.3121,0.9941],[0.2914,0.9941],[0.2707,0.9941],[0.25,0.9927],[0.2293,0.9927],[0.208,1.0],[0.1874,1.0],[0.1667,0.9927],[0.146,0.9927],[0.1247,0.9927],[0.104,0.9927],[0.0833,0.9927],[0.0626,0.9927],[0.0414,0.9927],[0.0207,0.9927],[0.0,0.937]]
+    brake_velocity: [[9.85,0],[10,10.4],[10.81153846,0]]
+    keyframes:
+      - [0,569,-62.22,1,"hold","train"]
+      - [33,569,-62.22,1,"hold","train"]
+  gift_nepali:
+    size: [118, 31.53]
+    color: "#c8a86b"
+    sprite: "gift_nepali.png"
+    sprite_bounds: [46, 106, 2080, 488, 2172, 724]
+    contact_outline: [[0.0,0.1967],[0.0154,0.1414],[0.0312,0.1414],[0.0466,0.1414],[0.0625,0.1414],[0.0779,0.1414],[0.0938,0.1414],[0.1091,0.1393],[0.125,0.1393],[0.1404,0.1332],[0.1562,0.1352],[0.1716,0.1332],[0.1875,0.1332],[0.2029,0.1352],[0.2188,0.1393],[0.2341,0.1393],[0.25,0.1393],[0.2654,0.1393],[0.2812,0.1393],[0.2966,0.1393],[0.3125,0.1393],[0.3279,0.1393],[0.3438,0.1393],[0.3591,0.1393],[0.375,0.1393],[0.3904,0.1393],[0.4062,0.1393],[0.4216,0.1393],[0.4375,0.1393],[0.4529,0.1393],[0.4688,0.0717],[0.4841,0.0082],[0.5,0.0041],[0.5154,0.002],[0.5308,0.0574],[0.5466,0.1393],[0.562,0.1393],[0.5779,0.1393],[0.5933,0.1393],[0.6091,0.1393],[0.6245,0.1393],[0.6404,0.1393],[0.6558,0.1393],[0.6716,0.1393],[0.687,0.1393],[0.7029,0.1393],[0.7183,0.1393],[0.7341,0.1393],[0.7495,0.1393],[0.7654,0.1393],[0.7808,0.1393],[0.7966,0.1332],[0.812,0.1352],[0.8279,0.1332],[0.8433,0.1332],[0.8591,0.1332],[0.8745,0.1393],[0.8904,0.1393],[0.9058,0.1393],[0.9216,0.1414],[0.937,0.1414],[0.9529,0.1414],[0.9683,0.1414],[0.9841,0.1414],[0.9995,0.1762],[0.9995,0.9508],[0.9841,0.9775],[0.9683,0.9775],[0.9529,0.9775],[0.937,0.9775],[0.9216,0.9775],[0.9058,0.9775],[0.8904,0.9775],[0.8745,0.9775],[0.8591,0.9836],[0.8433,0.9836],[0.8279,0.9857],[0.812,0.9857],[0.7966,0.9857],[0.7808,0.9775],[0.7654,0.9775],[0.7495,0.9775],[0.7341,0.9775],[0.7183,0.9775],[0.7029,0.9775],[0.687,0.9775],[0.6716,0.9775],[0.6558,0.9775],[0.6404,0.9775],[0.6245,0.9775],[0.6091,0.9775],[0.5933,0.9775],[0.5779,0.9775],[0.562,0.9775],[0.5466,0.9775],[0.5308,0.9775],[0.5154,0.9775],[0.5,0.998],[0.4841,0.9775],[0.4688,0.9775],[0.4529,0.9775],[0.4375,0.9775],[0.4216,0.9775],[0.4062,0.9775],[0.3904,0.9775],[0.375,0.9775],[0.3591,0.9775],[0.3438,0.9775],[0.3279,0.9775],[0.3125,0.9775],[0.2966,0.9775],[0.2812,0.9775],[0.2654,0.9775],[0.25,0.9775],[0.2341,0.9775],[0.2188,0.9775],[0.2029,0.9836],[0.1875,0.9836],[0.1716,0.9857],[0.1562,0.9836],[0.1404,0.9836],[0.125,0.9775],[0.1091,0.9775],[0.0938,0.9775],[0.0779,0.9775],[0.0625,0.9775],[0.0466,0.9775],[0.0312,0.9775],[0.0154,0.9775],[0.0,0.2131]]
+    contact_mount: ["gift_german",7.2954,-90]
+    keyframes:
+      - [0,579,-87.9,1,"hold","train"]
+      - [33,579,-87.9,1,"hold","train"]
+  gift_arabic:
+    size: [108, 32.83]
+    color: "#b85b36"
+    sprite: "gift_arabic.png"
+    sprite_bounds: [35, 46, 2102, 639, 2172, 724]
+    rattle: [9.85, 12.25, 0.9, 0, 2.4, 0.8, 1.3, -1.2]
+    keyframes:
+      - [0,164,-62.22,1,"hold","train"]
+      - [33,164,-62.22,1,"hold","train"]
+  gift_telugu:
+    size: [114, 29.526]
+    color: "#c59c5d"
+    sprite: "gift_telugu.png"
+    sprite_bounds: [25, 87, 2131, 552, 2172, 724]
+    contact_outline: [[0.0,0.3315],[0.0174,0.2554],[0.0352,0.2246],[0.0526,0.1975],[0.0699,0.1721],[0.0873,0.1504],[0.1051,0.1322],[0.1225,0.1159],[0.1398,0.1014],[0.1572,0.087],[0.175,0.0743],[0.1924,0.0652],[0.2098,0.058],[0.2276,0.0525],[0.245,0.0471],[0.2623,0.0435],[0.2797,0.0362],[0.2975,0.0308],[0.3149,0.0236],[0.3322,0.0181],[0.3496,0.0127],[0.3674,0.0091],[0.3848,0.0054],[0.4022,0.0018],[0.42,0.0],[0.4374,0.0],[0.4547,0.0018],[0.4721,0.0036],[0.4899,0.0054],[0.5073,0.0109],[0.5246,0.0163],[0.5425,0.0217],[0.5598,0.0326],[0.5772,0.0417],[0.5946,0.0507],[0.6124,0.0598],[0.6298,0.0688],[0.6471,0.0779],[0.6645,0.0888],[0.6823,0.0978],[0.6997,0.1087],[0.717,0.1214],[0.7349,0.1341],[0.7522,0.1486],[0.7696,0.163],[0.787,0.1812],[0.8048,0.2029],[0.8221,0.2264],[0.8395,0.2591],[0.8395,0.7754],[0.8221,0.8098],[0.8048,0.8297],[0.787,0.846],[0.7696,0.8605],[0.7522,0.8768],[0.7349,0.8895],[0.717,0.9004],[0.6997,0.913],[0.6823,0.9221],[0.6645,0.933],[0.6471,0.942],[0.6298,0.9493],[0.6124,0.9565],[0.5946,0.9656],[0.5772,0.971],[0.5598,0.9783],[0.5425,0.9837],[0.5246,0.9873],[0.5073,0.9928],[0.4899,0.9946],[0.4721,0.9982],[0.4547,0.9982],[0.4374,1.0],[0.42,1.0],[0.4022,1.0],[0.3848,0.9982],[0.3674,0.9964],[0.3496,0.9928],[0.3322,0.9909],[0.3149,0.9873],[0.2975,0.9819],[0.2797,0.9764],[0.2623,0.971],[0.245,0.9656],[0.2276,0.9565],[0.2098,0.9493],[0.1924,0.942],[0.175,0.9312],[0.1572,0.9203],[0.1398,0.9094],[0.1225,0.8967],[0.1051,0.8841],[0.0873,0.8696],[0.0699,0.8533],[0.0526,0.8351],[0.0352,0.817],[0.0174,0.7935],[0.0,0.6286]]
+    rattle: [9.85,12.25,0.7,0,2,0.8,1.25,-1.2]
+    keyframes:
+      - [0,50,-62.22,1,"hold","train"]
+      - [33,50,-62.22,1,"hold","train"]
+  gift_cameroon:
+    size: [112, 36.32]
+    color: "#253f67"
+    sprite: "gift_cameroon.png"
+    sprite_bounds: [185, 124, 1665, 540, 2037, 772]
+    contact_outline: [[0.021,0.1111],[0.0414,0.0611],[0.0625,0.0352],[0.0835,0.0315],[0.1039,0.0259],[0.1249,0.0259],[0.1459,0.0259],[0.1664,0.0259],[0.1874,0.0259],[0.2084,0.0259],[0.2288,0.0222],[0.2498,0.0204],[0.2709,0.0222],[0.2913,0.0204],[0.3123,0.0204],[0.3333,0.0222],[0.3538,0.0259],[0.3748,0.0259],[0.3958,0.0259],[0.4162,0.0278],[0.4372,0.0296],[0.4583,0.0296],[0.4787,0.0296],[0.4997,0.0315],[0.5207,0.0296],[0.5411,0.0278],[0.5622,0.0278],[0.5832,0.0019],[0.6036,0.0037],[0.6246,0.0278],[0.6456,0.0296],[0.6661,0.0278],[0.6871,0.0259],[0.7081,0.0296],[0.7285,0.0278],[0.7495,0.0278],[0.7706,0.0259],[0.791,0.0259],[0.812,0.0259],[0.833,0.0241],[0.8535,0.0241],[0.8745,0.0278],[0.8955,0.0296],[0.9159,0.0296],[0.9369,0.0333],[0.958,0.0556],[0.9784,0.0963],[0.9994,0.263],[0.9994,0.2667],[0.9784,0.9796],[0.958,0.9852],[0.9369,0.9889],[0.9159,0.987],[0.8955,0.9889],[0.8745,0.9889],[0.8535,0.987],[0.833,0.9852],[0.812,0.9889],[0.791,0.9889],[0.7706,0.9852],[0.7495,0.9889],[0.7285,0.987],[0.7081,0.9852],[0.6871,0.987],[0.6661,0.987],[0.6456,0.9889],[0.6246,0.987],[0.6036,0.9926],[0.5832,0.9981],[0.5622,0.987],[0.5411,0.987],[0.5207,0.9889],[0.4997,0.987],[0.4787,0.987],[0.4583,0.987],[0.4372,0.9889],[0.4162,0.9889],[0.3958,0.9889],[0.3748,0.987],[0.3538,0.987],[0.3333,0.9889],[0.3123,0.9889],[0.2913,0.987],[0.2709,0.9889],[0.2498,0.987],[0.2288,0.9889],[0.2084,0.9889],[0.1874,0.9889],[0.1664,0.987],[0.1459,0.9889],[0.1249,0.987],[0.1039,0.9907],[0.0835,0.9889],[0.0625,0.9907],[0.0414,0.9889],[0.021,0.9778]]
+    contact_mount: ["gift_spanish",5.5,0]
+    mount_stop: "gift_nepali"
+    mount_velocity: [[9.85,0],[10,49.9613376],[11.1,49.9613376]]
+    keyframes:
+      - [0,513.0,-106.7838,1,"hold","train"]
+      - [33,513.0,-106.7838,1,"hold","train"]
+  gift_hindi:
+    size: [78, 52.0]
+    color: "#c5a16d"
+    sprite: "gift_hindi.png"
+    rattle: [9.85, 12.25, 0, 0, 9, 0.75, 1, -1.4]
+    rest_angle: 4
+    contact_outline: [[0.0417,0.0869],[0.0625,0.0625],[0.0833,0.0654],[0.1042,0.0664],[0.125,0.0654],[0.1458,0.0645],[0.1667,0.0664],[0.1875,0.0664],[0.2083,0.0645],[0.2292,0.0625],[0.25,0.0635],[0.2708,0.0645],[0.2917,0.0645],[0.3125,0.0635],[0.3333,0.0635],[0.3542,0.0635],[0.375,0.0645],[0.3958,0.0664],[0.4167,0.0635],[0.4375,0.0645],[0.4583,0.0674],[0.4792,0.0654],[0.5,0.0537],[0.5202,0.0664],[0.541,0.0664],[0.5618,0.0635],[0.5827,0.0625],[0.6035,0.0625],[0.6243,0.0635],[0.6452,0.0605],[0.666,0.0635],[0.6868,0.0615],[0.7077,0.0635],[0.7285,0.0625],[0.7493,0.0625],[0.7702,0.0625],[0.791,0.0635],[0.8118,0.0625],[0.8327,0.0625],[0.8535,0.0635],[0.8743,0.0635],[0.8952,0.0654],[0.916,0.0674],[0.9368,0.0674],[0.9577,0.085],[0.9577,0.9248],[0.9368,0.9287],[0.916,0.9268],[0.8952,0.9277],[0.8743,0.9287],[0.8535,0.9297],[0.8327,0.9287],[0.8118,0.9277],[0.791,0.9277],[0.7702,0.9277],[0.7493,0.9277],[0.7285,0.9287],[0.7077,0.9277],[0.6868,0.9277],[0.666,0.9277],[0.6452,0.9287],[0.6243,0.9277],[0.6035,0.9287],[0.5827,0.9287],[0.5618,0.9297],[0.541,0.9287],[0.5202,0.9297],[0.5,0.9395],[0.4792,0.9277],[0.4583,0.9287],[0.4375,0.9287],[0.4167,0.9277],[0.3958,0.9277],[0.375,0.9268],[0.3542,0.9268],[0.3333,0.9268],[0.3125,0.9277],[0.2917,0.9287],[0.2708,0.9287],[0.25,0.9277],[0.2292,0.9277],[0.2083,0.9287],[0.1875,0.9277],[0.1667,0.9277],[0.1458,0.9277],[0.125,0.9277],[0.1042,0.9287],[0.0833,0.9287],[0.0625,0.9297],[0.0417,0.9258]]
+    contour_contact: true
+    support_contacts: ["gift_telugu",0.31,"gift_telugu",0.98,0.5]
+    keyframes:
+      - [0,87.11,-93.75,1,"hold","train"]
+      - [33,87.11,-93.75,1,"hold","train"]
+  gift_mandarin:
+    size: [51, 91.8]
+    color: "#d7ac57"
+    sprite: "gift_mandarin.png"
+    rattle: [9.85, 12.25, 0, 0, 36, 0.75, 0.85, -1.35]
+    rest_angle: -3
+    reverse_rock_ratio: 0.35
+    support_contacts: ["gift_arabic", 0.03, "gift_arabic", 0.5, 0.5]
+    keyframes:
+      - [0,171.12,-95.05,1,"hold","train"]
+      - [33,171.12,-95.05,1,"hold","train"]
+  gift:
+    sprite: "gift_japanese.png"
+    size: [82, 67.61]
+    color: "#234b80"
+    contact_outline: [[0.0,0.5802],[0.0204,0.3272],[0.0407,0.2809],[0.0611,0.2377],[0.084,0.1975],[0.1043,0.1728],[0.1247,0.1605],[0.145,0.1481],[0.1654,0.142],[0.1883,0.1358],[0.2087,0.1358],[0.229,0.1327],[0.2494,0.1327],[0.2697,0.1327],[0.2901,0.1327],[0.3104,0.1389],[0.3333,0.142],[0.3537,0.1481],[0.374,0.1574],[0.3944,0.1667],[0.4148,0.1358],[0.4377,0.1142],[0.458,0.108],[0.4784,0.108],[0.4987,0.1111],[0.5191,0.1142],[0.5394,0.1173],[0.5598,0.071],[0.5827,0.0432],[0.6031,0.0247],[0.6234,0.0123],[0.6438,0.0062],[0.6641,0.0031],[0.687,0.0031],[0.7074,0.0031],[0.7277,0.0093],[0.7481,0.0123],[0.7684,0.0185],[0.7888,0.0216],[0.8092,0.0278],[0.8321,0.0309],[0.8524,0.0309],[0.8728,0.216],[0.8931,0.2222],[0.9135,0.2315],[0.9364,0.25],[0.9567,0.287],[0.9771,0.358],[0.9975,0.4537],[0.9975,0.6512],[0.9771,0.7315],[0.9567,0.966],[0.9364,0.9877],[0.9135,0.9938],[0.8931,0.9969],[0.8728,0.9969],[0.8524,0.9969],[0.8321,0.9969],[0.8092,1.0],[0.7888,0.9969],[0.7684,0.9938],[0.7481,0.9907],[0.7277,0.9907],[0.7074,0.9907],[0.687,0.9907],[0.6641,0.9877],[0.6438,0.9877],[0.6234,0.9877],[0.6031,0.9877],[0.5827,0.9877],[0.5598,0.9846],[0.5394,0.9846],[0.5191,0.9846],[0.4987,0.9846],[0.4784,0.9846],[0.458,0.9877],[0.4377,0.9938],[0.4148,0.9877],[0.3944,0.9907],[0.374,0.9877],[0.3537,0.9877],[0.3333,0.9877],[0.3104,0.9877],[0.2901,0.9907],[0.2697,0.9877],[0.2494,0.9907],[0.229,0.9877],[0.2087,0.9907],[0.1883,0.9938],[0.1654,0.9938],[0.145,0.9938],[0.1247,0.9938],[0.1043,0.9907],[0.084,0.9877],[0.0611,0.9846],[0.0407,0.9691],[0.0204,0.7963],[0.0,0.7654]]
+    carry_angle: [15.6,16,0]
+    contact_mount: ["gift_cameroon",-4.5,0]
+    mount_rock: [[0,0],[10.83,0],[11,4.0552],[11.2,11.8276],[11.4,14.7],[11.6,8.7862],[11.8,-2.3655],[12,2.3655],[12.2,-1.0138],[12.45,0],[33,0]]
+    keyframes:
+      - [0,447,-141.9214,1,"hold","train"]
+      - [15.59,496.9747,-141.9214,1,"hold","train"]
+      - [15.6,-19,-34,1,"ease_out","capybara"]
+      - [16.0,-11,-21,0.487805,"hold","capybara"]
+      - [17.288,-11,-21,0.487805,"linear","capybara"]
+      - [17.3187,29,-21,0.487805,"hold","capybara"]
+      - [18.2847,29,-21,0.487805,"linear","capybara"]
+      - [18.31,-11,-24,0.487805,"hold","capybara"]
+      - [20.0,-11,-24,0.487805,"linear","capybara"]
+      - [20.02,24,-62,0.487805,"ease_in_out","boat"]
+      - [20.2,64,-19,0.324878,"hold","boat"]
+      - [27.2,64,-19,0.324878,"ease_out","boat"]
+      - [27.9,33,-32,0.377561,"hold","boat"]
+      - [27.91,6.5,-5,0.377561,"hold","capybara"]
+      - [28.25,6.5,-5,0.377561,"ease_in_out","capybara"]
+      - [28.5,6,-12,0.390732,"ease_out","capybara"]
+      - [28.85,5.8,-15,0.395122,"hold","capybara"]
+      - [33,5.8,-15,0.395122,"hold","capybara"]
+audio:
+  boiler: ["boiler.wav", 0, 33, 0.30, true]
+  # Whistle starts before the locomotive is in view and overlaps its entrance.
+  whistle: ["whistle.wav", 0.3, 2.3, 0.65, false]
+  # Wooden cargo bed and couplings creak as the train settles.
+  creak: ["creak.wav", 9.85, 11.25, 0.48, false]
+  water: ["water.wav", 20.2, 33, 0.48, true]
+</script>
+<script>
+"use strict";
+const ids=["train", "boat", "capybara", "gift_cantonese", "gift_spanish", "gift_german", "gift_nepali", "gift_arabic", "gift_telugu", "gift_cameroon", "gift_hindi", "gift_mandarin", "gift"];
+// Small, intentional YAML subset: mappings, JSON-compatible scalars, flow arrays.
+function parseMotion(text){
+ const settings={tracks:{},audio:{}};let block='',track=null,frames=false;
+ for(const raw of text.split(/\r?\n/)){
+  if(!raw.trim()||raw.trimStart().startsWith('#'))continue;
+  const line=raw.trim(),indent=raw.length-raw.trimStart().length;
+  if(indent===0&&line.endsWith(':')){block=line.slice(0,-1);track=null;frames=false;continue;}
+  if(indent===2&&block==='tracks'&&/^\w+:$/.test(line)){track={};settings.tracks[line.slice(0,-1)]=track;frames=false;continue;}
+  if(indent===4&&line==='keyframes:'&&track){track.keyframes=[];frames=true;continue;}
+  if(indent>=6&&frames&&line.startsWith('- ')){track.keyframes.push(JSON.parse(line.slice(2)));continue;}
+  const m=line.match(/^(\w+):\s*(.+)$/);if(!m)throw Error('Unsupported YAML line: '+line);
+  const v=JSON.parse(m[2]);
+  if(indent===0){settings[m[1]]=v;block='';track=null;frames=false;}
+  else if(indent===2&&block==='audio')settings.audio[m[1]]=v;
+  else if(indent===4&&track){track[m[1]]=v;frames=false;}
+  else throw Error('Unexpected indentation: '+line);
+ }
+ const ease=['linear','ease_in','ease_out','ease_in_out','brake_approach','hold'];
+ if(JSON.stringify(settings.canvas)!=='[1280,720]'||!Number.isFinite(settings.duration_s)||settings.duration_s<=0)throw Error('Invalid canvas or duration');
+ for(const id of ids){
+  const a=settings.tracks[id];if(!a||!Array.isArray(a.size)||a.size.length!==2||!a.size.every(v=>Number.isFinite(v)&&v>0)||!/^#[0-9a-f]{6}$/i.test(a.color)||!Array.isArray(a.keyframes)||a.keyframes.length<2)throw Error('Invalid track '+id);
+  if(id.startsWith('gift_')&&(!a.sprite||!/^gift_[a-z]+\.png$/.test(a.sprite)))throw Error('Invalid sprite '+id);
+  if(a.rattle!==undefined){const r=a.rattle;if(!Array.isArray(r)||r.length!==8||!r.every(Number.isFinite)||r[0]<0||r[1]<=r[0]||r[1]>settings.duration_s||r.slice(2,7).some(v=>v<0))throw Error('Invalid rattle '+id);}
+  let prev=-1;
+  for(const k of a.keyframes){if(k.length!==6||!k.slice(0,4).every(Number.isFinite)||k[0]<0||k[0]<=prev||k[0]>settings.duration_s||k[3]<=0||!ease.includes(k[4])||(k[5]!==''&&(!ids.includes(k[5])||k[5]===id)))throw Error('Invalid keyframe '+id);prev=k[0];}
+  if(a.keyframes[0][0]!==0||prev!==settings.duration_s)throw Error('Track must span duration: '+id);
+ }
+ const tr=settings.tracks.train;
+ if(tr.sprite){
+  const validPNG=name=>typeof name==='string'&&/^[a-zA-Z0-9_-]+\.png$/.test(name);
+  const numeric=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+  if(!validPNG(tr.sprite)||!numeric(tr.source_size,2)||!numeric(tr.body_origin,2)||!(tr.source_scale>0)||!Number.isFinite(tr.source_rail_y)||!numeric(tr.chimney_outlet,2))throw Error('Invalid train rig geometry');
+  if(!Array.isArray(tr.wheels)||!tr.wheels.length||tr.wheels.some(w=>!Array.isArray(w)||w.length!==7||typeof w[0]!=='string'||!validPNG(w[1])||!w.slice(2).every(Number.isFinite)||w[4]<=0||w[5]<0||w[5]>1||Math.abs(w[3]+w[4]-tr.source_rail_y)>.1))throw Error('Invalid wheel geometry');
+  const wheelIDs=new Set(tr.wheels.map(w=>w[0]));
+  if(wheelIDs.size!==tr.wheels.length||!Array.isArray(tr.connecting_rods)||tr.connecting_rods.some(r=>r.length!==5||!validPNG(r[0])||!wheelIDs.has(r[1])||!wheelIDs.has(r[2])||!numeric(r[3],2)||!numeric(r[4],2)||r[4][0]<=r[3][0]))throw Error('Invalid connecting rod');
+  if(!Array.isArray(tr.smoke_sprites)||tr.smoke_sprites.length!==6||!tr.smoke_sprites.every(validPNG)||!numeric(tr.smoke_stage_age_fraction,6)||!numeric(tr.smoke_stage_width_px,6)||tr.smoke_stage_age_fraction[0]!==0||tr.smoke_stage_age_fraction.some((v,i,a)=>v<0||v>=1||(i>0&&v<=a[i-1]))||tr.smoke_stage_width_px.some(v=>v<=0)||!(tr.smoke_emit_interval_s>0)||!(tr.smoke_lifetime_s>0)||!numeric(tr.smoke_velocity,2)||!numeric(tr.smoke_opacity,4)||!Number.isFinite(tr.smoke_seed)||!Number.isFinite(tr.smoke_rotation_jitter_deg)||!Number.isFinite(tr.smoke_scale_jitter))throw Error('Invalid smoke parameters');
+ }
+ const bt=settings.tracks.boat;
+ if(bt.sprite){
+  const n=(a,k)=>Array.isArray(a)&&a.length===k&&a.every(Number.isFinite);
+  const png=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+\.png$/.test(x);
+  if(!png(bt.sprite)||!png(bt.oar_sprite)||!png(bt.rower_sprite)||!Array.isArray(bt.oar_locks)||bt.oar_locks.length!==2||!bt.oar_locks.every(v=>n(v,2))||!(bt.oar_length>0)||!(bt.oar_pivot_fraction>0&&bt.oar_pivot_fraction<1)||!(bt.stroke_period_s>0)||!n(bt.stroke_angle_deg,2)||!n(bt.stroke_times,2)||bt.stroke_times[0]>=bt.stroke_times[1]||!(bt.stroke_ramp_s>0)||!n(bt.rower_grips,3)||bt.rower_grips[1]<=bt.rower_grips[0]||!Array.isArray(bt.front_rim_polygon)||!bt.front_rim_polygon.every(v=>n(v,2)))throw Error('Invalid boat rowing rig');
+ }
+ const rank={"gift_cantonese": 2, "gift_spanish": 3, "gift_german": 4, "gift_nepali": 5, "gift_arabic": 6, "gift_telugu": 7, "gift_cameroon": 8, "gift_hindi": 9, "gift_mandarin": 10, "gift": 11, "train": 0, "boat": 0, "capybara": 1};
+ for(const id of ids)for(const k of settings.tracks[id].keyframes)if(k[5]&&rank[k[5]]>=rank[id])throw Error('Invalid parent for '+id);
+ for(const id of ids){const c=settings.tracks[id].support_contacts;if(c!==undefined){if(!Array.isArray(c)||c.length!==5||!ids.includes(c[0])||!ids.includes(c[2])||rank[c[0]]>=rank[id]||rank[c[2]]>=rank[id]||![c[1],c[3],c[4]].every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw Error('Invalid support contacts '+id);}}
+ for(const id of ids){const tr=settings.tracks[id],o=tr.contact_outline,k=tr.brake_slide;
+  if(o!==undefined&&(!Array.isArray(o)||o.length<4||o.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))))throw Error('Invalid contact outline '+id);
+  if(k!==undefined&&(!Array.isArray(k)||k.length<2||k.some((p,i)=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||(i>0&&p[0]<=k[i-1][0]))))throw Error('Invalid brake slide '+id);}
+ for(const id of ids){const tr=settings.tracks[id],m=tr.contact_mount;
+  if(m!==undefined&&(!Array.isArray(m)||m.length!==3||!ids.includes(m[0])||rank[m[0]]>=rank[id]||!m.slice(1).every(Number.isFinite)))throw Error('Invalid mounted contact '+id);
+  for(const k of [tr.mount_slide,tr.mount_rock])if(k!==undefined&&(!Array.isArray(k)||k.length<2||k.some((p,i)=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||(i>0&&p[0]<=k[i-1][0]))))throw Error('Invalid mounted motion '+id);}
+ for(const id of ids){const tr=settings.tracks[id];for(const k of [tr.mount_velocity,tr.brake_velocity])if(k!==undefined&&(!Array.isArray(k)||k.length<2||k.some((p,i)=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||(i>0&&p[0]<=k[i-1][0]))))throw Error('Invalid velocity curve '+id);}
+ for(const id of ids){const stop=settings.tracks[id].mount_stop;if(stop!==undefined&&(!ids.includes(stop)||rank[stop]>=rank[id]))throw Error('Invalid mounted stop '+id);}
+ for(const [id,a] of Object.entries(settings.audio)){if(!Array.isArray(a)||a.length!==5||!/^[-\w]+\.wav$/.test(a[0])||!a.slice(1,4).every(Number.isFinite)||a[1]<0||a[2]<=a[1]||a[2]>settings.duration_s||a[3]<0||a[3]>1||typeof a[4]!=='boolean')throw Error('Invalid audio '+id)}
+ return settings;
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eases={linear:t=>t,ease_in:t=>t*t,ease_out:t=>1-(1-t)**2,brake_approach:t=>1.4*t-.4*t*t,ease_in_out:t=>t<.5?2*t*t:1-2*(1-t)**2,hold:t=>0};
+function local(track,t){
+ const k=track.keyframes;
+ if(t<=k[0][0])return [k[0][1],k[0][2],k[0][3],k[0][5]];
+ if(t>=k.at(-1)[0])return [k.at(-1)[1],k.at(-1)[2],k.at(-1)[3],k.at(-1)[5]];
+ for(let i=0;i<k.length-1;i++){
+  const a=k[i],b=k[i+1];
+  if(t>=a[0]&&t<b[0]){
+   const f=a[5]===b[5]?eases[a[4]]((t-a[0])/(b[0]-a[0])):0;
+   return [lerp(a[1],b[1],f),lerp(a[2],b[2],f),lerp(a[3],b[3],f),a[5]];
+  }
+ }
+}
+// Finite damped vibration: smooth onset, small shifts, and zero final offset.
+function rattle(track,t){
+ const r=track.rattle;if(!r||t<=r[0]||t>=r[1])return [0,0,0];
+ const [start,end,dx,dy,deg,hz,decay,phase]=r;
+ const elapsed=t-start,u=elapsed/(end-start);
+ const envelope=Math.min(1,u*7)*Math.min(1,(1-u)*5)*Math.exp(-decay*u);
+ const a=2*Math.PI*hz*elapsed+phase;
+ const rock=deg*envelope*Math.sin(a+.62);
+ return [dx*envelope*Math.sin(a),-dy*envelope*Math.abs(Math.sin(a*1.13)),rock<0?rock*(track.reverse_rock_ratio??1):rock];
+}
+// Contact geometry in scene coordinates. Transforms use CSS bottom-center anchors.
+function supportTop(config,id,f,t){
+ const [x,y,s,angle]=world(config,id,t),[w,h]=config.tracks[id].size;
+ const a=angle*Math.PI/180,dx=(f-.5)*w*s,dy=-h*s;
+ return [x+w*s/2+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a)];
+}
+// Outline is the top/bottom silhouette sampled from the actual PNG alpha, not the sprite rectangle.
+function projectedOutline(track,pose){
+ const [x,y,s,angle]=pose,[w,h]=track.size,cs=Math.cos(angle*Math.PI/180),sn=Math.sin(angle*Math.PI/180);
+ const points=track.contact_outline||[[0,0],[1,0],[1,1],[0,1]];
+ return points.map(([u,v])=>{const dx=(u-.5)*w*s,dy=(v-1)*h*s;return [x+w*s/2+dx*cs-dy*sn,y+dx*sn+dy*cs]});
+}
+function extremeAt(poly,x,top){
+ let value=top?Infinity:-Infinity;
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);
+  if(x<lo-1e-7||x>hi+1e-7)continue;
+  if(hi-lo<1e-7){value=top?Math.min(value,a[1],b[1]):Math.max(value,a[1],b[1]);continue}
+  const v=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+  value=top?Math.min(value,v):Math.max(value,v);
+ }
+ return value;
+}
+function outlineGap(child,support){
+ const lo=Math.max(Math.min(...child.map(p=>p[0])),Math.min(...support.map(p=>p[0])));
+ const hi=Math.min(Math.max(...child.map(p=>p[0])),Math.max(...support.map(p=>p[0])));
+ if(hi-lo<.02)return Infinity;
+ // The difference of two piecewise-linear outlines reaches an extremum at a vertex.
+ const samples=[lo,hi,...child.filter(p=>p[0]>lo&&p[0]<hi).map(p=>p[0]),...support.filter(p=>p[0]>lo&&p[0]<hi).map(p=>p[0])];
+ let gap=Infinity;
+ for(const x of samples){const g=extremeAt(support,x,true)-extremeAt(child,x,false);if(Number.isFinite(g))gap=Math.min(gap,g)}
+ return gap;
+}
+function slideAt(track,t){const k=track.brake_slide;if(!k||t<=k[0][0])return 0;if(t>=k.at(-1)[0])return track.slide_hold?k.at(-1)[1]:0;
+ for(let i=0;i<k.length-1;i++)if(t>=k[i][0]&&t<k[i+1][0]){const u=(t-k[i][0])/(k[i+1][0]-k[i][0]);return lerp(k[i][1],k[i+1][1],u*u*(3-2*u));}return 0;
+}
+function conformToSupports(config,track,pose,contacts,t,rock){
+ const a=config.tracks[contacts[0]],b=config.tracks[contacts[2]];
+ const p=projectedOutline(a,world(config,contacts[0],t)),q=contacts[2]===contacts[0]?p:projectedOutline(b,world(config,contacts[2],t));
+ const gaps=angle=>{const poly=projectedOutline(track,[pose[0],pose[1],pose[2],angle]);return [outlineGap(poly,p),q===p?Infinity:outlineGap(poly,q)]};
+ let ang=track.contact_rest_angle!==undefined?track.contact_rest_angle+rock:pose[3];
+ // Fit both contacts at the neutral angle; then add rocking around the lowest actual contact.
+ if(track.balance_contacts&&q!==p){
+  const neutral=ang-rock;
+  const diff=x=>{const [a,b]=gaps(x);return Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN};
+  let lo=neutral-28,hi=neutral+28,fl=diff(lo),fh=diff(hi);
+  if(Number.isFinite(fl)&&Number.isFinite(fh)&&fl*fh<=0){
+   for(let i=0;i<11;i++){const mid=(lo+hi)/2,f=diff(mid);if(!Number.isFinite(f))break;if(f*fl<=0){hi=mid;fh=f}else{lo=mid;fl=f}}
+   ang=(lo+hi)/2+rock;
+  }else{
+   // Choose the closest two-contact pose when a corner leaves a support during the slide.
+   let best=neutral,score=Infinity;
+   for(let d=-28;d<=28;d+=4){const x=neutral+d,v=diff(x);if(Number.isFinite(v)&&Math.abs(v)<score){best=x;score=Math.abs(v)}}
+   ang=best+rock;
+  }
+ }
+ const g=Math.min(...gaps(ang));
+ // A quarter-pixel of paper overlap hides the antialiased seam; no visible air gap.
+ return [pose[0],pose[1]+(Number.isFinite(g)?g+.25:0),pose[2],ang];
+}
+// A mounted parcel rests on a single parcel and inherits its displacement.
+function mountedValue(keys,t){
+ if(!keys?.length)return 0;
+ if(t<=keys[0][0])return keys[0][1];
+ if(t>=keys.at(-1)[0])return keys.at(-1)[1];
+ for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];if(t>=a[0]&&t<b[0]){const u=(t-a[0])/(b[0]-a[0]);return lerp(a[1],b[1],u*u*(3-2*u));}}return 0;
+}
+function displacementFromVelocity(keys,t){
+ if(!keys?.length||t<=keys[0][0])return 0;
+ let x=0;
+ for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1],dt=Math.max(0,Math.min(t,b[0])-a[0]);if(dt<=0)break;
+  const v=a[1]+(b[1]-a[1])*dt/(b[0]-a[0]);x+=(a[1]+v)*dt/2;if(t<b[0])break;}return x;
+}
+function cabReactionAt(track,t){
+ const keys=track.cab_reaction;
+ if(!keys?.length)return [0,0,0];
+ for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];if(t>=a[0]&&t<b[0]){const q=eases.ease_in_out((t-a[0])/(b[0]-a[0]));return a.slice(1).map((v,i)=>lerp(v,b[i+1],q));}}
+ return [0,0,0];
+}
+function seatMounted(track,pose,support){
+ const gap=outlineGap(projectedOutline(track,pose),support);
+ return [pose[0],pose[1]+(Number.isFinite(gap)?gap+.25:0),pose[2],pose[3]];
+}
+function mountedPose(config,track,t,s){
+ const [id,offset,rest]=track.contact_mount,base=world(config,id,t),support=projectedOutline(config.tracks[id],base);
+ const [bx,by,bs,ba]=base,w=track.size[0]*s,h=track.size[1]*s;
+ const theta=ba*Math.PI/180,dx=(offset+mountedValue(track.mount_slide,t)+displacementFromVelocity(track.mount_velocity,t))*bs;
+ // Start at the support top with the designated horizontal mount offset.
+ // The silhouette fit corrects the actual contact height, including curved cloth.
+ let pose=seatMounted(track,[bx+dx,by-config.tracks[id].size[1]*bs,s,ba+rest],support);
+ if(track.mount_stop){
+  const stopper=projectedOutline(config.tracks[track.mount_stop],world(config,track.mount_stop,t));
+  const transpose=p=>p.map(([x,y])=>[y,x]);
+  const gap=outlineGap(transpose(projectedOutline(track,pose)),transpose(stopper));
+  if(Number.isFinite(gap)&&gap<-.25)pose=seatMounted(track,[pose[0]+gap+.25,pose[1],pose[2],pose[3]],support);
+ }
+
+ const rock=mountedValue(track.mount_rock,t);
+ if(Math.abs(rock)<1e-8)return pose;
+ const poly=projectedOutline(track,pose),a=rock*Math.PI/180;
+ // For an upright parcel the physical heel is the lowest silhouette point.
+ // For a horizontal parcel, tip about the leading/trailing bottom corner.
+ const floorY=Math.max(...poly.map(p=>p[1]));
+ const candidates=poly.filter(p=>p[1]>=floorY-2.5);
+ const pivot=candidates.reduce((p,q)=>(rock>=0?q[0]>p[0]:q[0]<p[0])?q:p);
+ const cx=pose[0]+w/2,cy=pose[1],rx=cx-pivot[0],ry=cy-pivot[1];
+ pose=[pivot[0]+rx*Math.cos(a)-ry*Math.sin(a)-w/2,pivot[1]+rx*Math.sin(a)+ry*Math.cos(a),s,pose[3]+rock];
+ return seatMounted(track,pose,support);
+}
+const poseCache=new WeakMap();
+function world(config,id,t){
+ let cache=poseCache.get(config);
+ if(!cache||cache.t!==t){cache={t,poses:new Map()};poseCache.set(config,cache)}
+ if(cache.poses.has(id))return cache.poses.get(id);
+ const pose=computeWorld(config,id,t);cache.poses.set(id,pose);return pose;
+}
+function computeWorld(config,id,t){
+ const track=config.tracks[id],[x,y,s,parent]=local(track,t),[rattleX,dy,angle]=rattle(track,t),dx=rattleX+slideAt(track,t)+displacementFromVelocity(track.brake_velocity,t);
+ if(!parent)return [x+dx,y+dy,s,angle];
+ const [px,py,ps,pa]=world(config,parent,t),w=track.size[0]*s*ps;
+ if(parent==='train'&&id==='capybara'){const [rx,ry,ra]=cabReactionAt(track,t);return [px+(x+rx)*ps,py+(y+ry)*ps,s*ps,ra];}
+ if(parent==='train'&&track.contact_mount)return mountedPose(config,track,t,s*ps);
+ const c=track.support_contacts;
+ if(parent==='train'&&c){
+  const l=supportTop(config,c[0],c[1],t),r=supportTop(config,c[2],c[3],t);
+  const a=Math.atan2(r[1]-l[1],r[0]-l[0]),cx=lerp(l[0],r[0],c[4]),cy=lerp(l[1],r[1],c[4]);
+  // Once rocked, one support remains the pivot; the opposite support may lift off.
+  const relative=angle+(track.rest_angle||0),theta=relative*Math.PI/180, pivot=relative>=0?r:l;
+  const armX=cx-pivot[0],armY=cy-pivot[1];
+  const pose=[pivot[0]+armX*Math.cos(theta)-armY*Math.sin(theta)-w/2+dx*ps,
+          pivot[1]+armX*Math.sin(theta)+armY*Math.cos(theta)+dy*ps,s*ps,a*180/Math.PI+relative];
+  return track.contour_contact?conformToSupports(config,track,pose,c,t,relative):pose;
+ }
+ if(parent==='train'&&id.startsWith('gift')){
+  const theta=angle*Math.PI/180, side=angle>=0?1:-1;
+  // Pivot around the corresponding bottom corner, retaining contact with the wagon deck.
+  return [px+(x+dx)*ps+side*w/2*(1-Math.cos(theta)),py+y*ps-Math.abs(Math.sin(theta))*w/2+dy*ps,s*ps,angle];
+ }
+ const carry=track.carry_angle;
+ const carriedAngle=carry&&t>=carry[0]&&t<carry[1]?carry[2]*(1-eases.ease_out((t-carry[0])/(carry[1]-carry[0]))):0;
+ return [px+(x+dx)*ps,py+(y+dy)*ps,s*ps,angle+carriedAngle];
+}
+const actors=Object.fromEntries(ids.map(id=>[id,document.querySelector('[data-track="'+id+'"]')||document.querySelector('#'+id+' .actor')]));
+const play=document.getElementById('play'),replay=document.getElementById('replay'),status=document.getElementById('status'),sound=document.getElementById('sound');
+let motion=parseMotion(document.getElementById('default-yaml').textContent),t=0,playing=false,last=performance.now(),soundEnabled=true,priming=false,audioBlocked=false,audioPrimed=false;
+let lastInteraction=performance.now(),tabActive=!document.hidden,previewRequested=false;
+const audioVisible=()=>tabActive&&!document.hidden;
+const ambientAllowed=()=>audioVisible()&&performance.now()-lastInteraction<(motion.ambient_idle_timeout_s||60)*1000;
+let sounds={},chuffVoices=[],chuffEvents=[],lastChuffT=null;
+let capyPoses=[],earPoses=[];
+let stopMotion=motion.stop_motion_default!==false,stopFPS=motion.stop_motion_fps||5,lastVisualKey='';
+function setupSprites(){
+ for(const id of ids){
+  const img=actors[id].querySelector('img'),track=motion.tracks[id];if(!img||!track.sprite)continue;
+  img.src=track.sprite;
+  if(track.sprite_bounds){
+   const [x,y,w,h,sw,sh]=track.sprite_bounds;
+   img.style.left=(-100*x/w)+'%';img.style.top=(-100*y/h)+'%';
+   img.style.right='auto';img.style.bottom='auto';img.style.width=(100*sw/w)+'%';img.style.height=(100*sh/h)+'%';img.style.objectFit='fill';
+  }else{img.style.left='';img.style.top='';img.style.right='';img.style.bottom='';img.style.width='';img.style.height='';img.style.objectFit='';}
+ }
+ capyPoses=(motion.tracks.capybara.pose_sprites||[]).map(src=>{const i=new Image();i.src=src;return i});
+ earPoses=(motion.ear_wiggle_sprites||[]).map(src=>{const i=new Image();i.src=src;return i});
+ const capyImg=actors.capybara.querySelector('img');
+ capyImg.onload=()=>actors.capybara.classList.add('sprite-ready');
+ capyImg.onerror=()=>actors.capybara.classList.remove('sprite-ready');
+ if(!capyPoses.length){actors.capybara.classList.remove('sprite-ready');capyImg.removeAttribute('src');}
+ else capyImg.src=motion.tracks.capybara.pose_sprites[0];
+}
+setupSprites();
+let wheelPreview=null;
+function stopWheelPreview(){if(wheelPreview){wheelPreview.pause();try{wheelPreview.currentTime=0}catch{}}}
+function playWheelPreview(){
+ if(!wheelPreview||!soundEnabled||playing||!ambientAllowed()||!wheelPreview.paused)return;
+ wheelPreview.play().catch(()=>{});
+}
+function setupAudio(){
+ stopWheelPreview();
+ wheelPreview=new Audio(motion.wheel_preview_sound||'wheel_preview.wav');
+ wheelPreview.loop=true;wheelPreview.preload='auto';wheelPreview.volume=motion.wheel_preview_volume??.34;
+ audioBlocked=false;audioPrimed=false;
+ for(const a of [...Object.values(sounds),...chuffVoices])a.pause();
+ sounds=Object.fromEntries(Object.entries(motion.audio).map(([id,info])=>{const a=new Audio(info[0]);a.preload='auto';a.volume=info[3]*(id==='boiler'?.35:1);a.loop=info[4];return [id,a]}));
+ const tr=motion.tracks.train;
+ chuffVoices=(tr.chuff_samples||[]).map(src=>{const a=new Audio(src);a.preload='auto';a.volume=tr.chuff_volume??.34;return a});
+ chuffEvents=buildChuffEvents(motion);lastChuffT=null;
+}
+setupAudio();
+function buildChuffEvents(config){
+ const tr=config.tracks.train;if(!tr.chuff_samples?.length||!tr.chuff_beats_per_revolution)return [];
+ const wheel=tr.wheels?.find(w=>w[0]===tr.chuff_driver);if(!wheel)return [];
+ const spacing=2*Math.PI*wheel[4]*tr.source_scale/tr.chuff_beats_per_revolution;
+ const initial=world(config,'train',0)[0],last=world(config,'train',config.duration_s)[0];
+ let first=tr.keyframes.findIndex((k,i)=>i<tr.keyframes.length-1&&tr.keyframes[i+1][1]>k[1]);if(first<0)return [];
+ const start=tr.keyframes[first][0],events=[start],count=Math.min(1000,Math.floor((last-initial)/spacing));
+ for(let i=1;i<=count;i++){let lo=start,hi=config.duration_s,target=initial+i*spacing;for(let j=0;j<35;j++){let mid=(lo+hi)/2;if(world(config,'train',mid)[0]<target)lo=mid;else hi=mid}events.push((lo+hi)/2)}
+ return events;
+}
+function syncChuffs(){
+ if(!soundEnabled||!playing||priming||audioBlocked||!audioVisible()){for(const a of chuffVoices)a.pause();lastChuffT=null;return}
+ const from=lastChuffT===null?t-.025:lastChuffT;lastChuffT=t;
+ // Never burst all missed sounds when resuming or seeking.
+ if(t<from||t-from>.3){for(const a of chuffVoices)a.pause();return}
+ for(let i=0;i<chuffEvents.length;i++)if(chuffEvents[i]>from&&chuffEvents[i]<=t){
+  const a=chuffVoices[i%chuffVoices.length];if(!a)continue;a.currentTime=0;a.play().catch(()=>{});
+ }
+}
+function syncAudio(){
+ syncChuffs();
+ if(priming||audioBlocked)return;
+ for(const [id,a] of Object.entries(sounds)){
+  if(id==='boiler'||id==='snow')continue;
+  const [file,start,end,volume,loop]=motion.audio[id];
+  const active=soundEnabled&&playing&&audioVisible()&&t>=start&&t<end;
+  if(id==='water'){
+   const stop=motion.tracks.boat.stroke_times?.[1]??23.2;
+   const coast=Math.max(0,Math.min(1,(t-stop)/.6));
+   a.volume=volume*(1-.62*coast);
+  }
+  if(!active){if(!a.paused)a.pause();continue;}
+  if(!Number.isFinite(a.duration)||a.duration<=0)continue;
+  const elapsed=t-start,desired=loop?elapsed%a.duration:Math.min(elapsed,a.duration);
+  if(!loop&&elapsed>=a.duration){a.pause();continue;}
+  if(Math.abs(a.currentTime-desired)>.35||a.paused){try{a.currentTime=desired}catch{}}
+  if(a.paused&&!a._pending){a._pending=true;a.play().catch(err=>{
+   if(!soundEnabled)return;
+   if(err.name==='NotAllowedError'){
+    // Browser autoplay policy: do not silently play the scene without its whistle.
+    audioBlocked=true;audioPrimed=false;setPlaying(false);paint(false);
+    status.textContent='Sound is on. Press Play to start with sound.';
+   }else status.textContent='Could not play '+file;
+  }).finally(()=>{a._pending=false});}
+ }
+}
+// A continuous ambient bed, ducked by audio events (rather than stop-motion frames).
+let lastBoilerMixTime=null;
+function syncBoilerAmbience(now){
+ const id=sounds.boiler?'boiler':'snow',a=sounds[id],entry=motion.audio[id];
+ if(!a||!entry)return;
+ const dt=lastBoilerMixTime===null?.016:Math.min(.1,Math.max(0,(now-lastBoilerMixTime)/1000));lastBoilerMixTime=now;
+ const active=soundEnabled&&!priming&&!audioBlocked&&playing&&ambientAllowed();
+ if(!active){if(!a.paused)a.pause();return;}
+ const foreground=[...Object.entries(sounds).filter(([key])=>key!==id).map(([,v])=>v),...chuffVoices,faxAudio];
+ const effectPlaying=foreground.some(v=>v&&!v.paused&&!v.ended&&!v.muted&&v.volume>.005);
+ // Boiler warms up as the locomotive approaches, then recedes as the boat leaves.
+ const proximity=id==='boiler'?(t<2?.35+.65*t/2:t<20?1:lerp(1,.28,Math.min(1,(t-20)/9))):1;
+ const target=entry[3]*proximity*(effectPlaying?(motion.boiler_ambient_duck_ratio??motion.snow_ambient_duck_ratio??.25):1);
+ const span=target<a.volume?(motion.boiler_ambient_attack_s??.14):(motion.boiler_ambient_release_s??.65);
+ a.volume=Math.max(0,Math.min(1,a.volume+(target-a.volume)*(1-Math.exp(-dt/Math.max(.01,span)))));
+ if(a.paused&&!a._pending){a._pending=true;a.play().catch(err=>{
+  if(!soundEnabled)return;
+  if(err.name==='NotAllowedError'&&playing){
+   audioBlocked=true;audioPrimed=false;setPlaying(false);paint(false);status.textContent='Sound is on. Press Play to start with sound.';
+  }
+ }).finally(()=>{a._pending=false});}
+}
+// Called directly from a user gesture when autoplay is restricted.
+async function startPlayback(reset=false){
+ if(priming)return;
+ previewRequested=false;stopWheelPreview();
+ if(reset){t=0;resetOpening();}
+ if(soundEnabled&&!audioPrimed){
+  priming=true;setPlaying(false);
+  const list=[...Object.values(sounds),...chuffVoices,faxAudio];
+  const jobs=list.map(a=>{a.muted=true;return a.play().then(()=>true).catch(()=>false);});
+  const granted=await Promise.all(jobs);
+  for(const a of list){a.pause();a.muted=false;}
+  priming=false;audioBlocked=false;audioPrimed=granted.every(Boolean);
+ }
+ if(status.textContent==='Sound is on. Press Play to start with sound.')status.textContent='';
+ setPlaying(true);paint();
+}
+async function toggleSound(){
+ soundEnabled=!soundEnabled;sound.setAttribute('aria-checked',String(soundEnabled));
+ if(!soundEnabled){
+  previewRequested=false;stopWheelPreview();faxAudio.pause();audioBlocked=false;for(const a of [...Object.values(sounds),...chuffVoices])a.pause();lastChuffT=null;
+  if(status.textContent==='Sound is on. Press Play to start with sound.')status.textContent='';
+  return;
+ }
+ // Direct gesture starts the wheel preview loop without advancing the timeline.
+ audioPrimed=false;previewRequested=!playing;playWheelPreview();
+}
+// Reflections: each streak is aligned to a bridge lantern. The vertical
+// specular band starts below the emitter, peaks lower on the water plane,
+// and broadens gently toward the foreground. Bridge piers occlude it.
+const reflected=document.getElementById('reflections').getContext('2d');
+const lamps=[100,255,409,563,717,871,1025,1180];
+function paintReflections(t){
+ reflected.clearRect(0,0,1280,720);
+ if(document.getElementById('bridge').hidden)return;
+ for(let j=0;j<lamps.length;j++){
+  const x=lamps[j];
+  for(let i=0;i<23;i++){
+   const u=i/22,y=611+142*Math.pow(u,1.15);
+   const wave=.5+.5*Math.sin(i*4.17+j*2.31+t*1.45);
+   const w=(4+42*Math.pow(u,1.08))*(.36+.64*wave);
+   const dx=Math.sin(i*2.7+j*5.1+t*.65)*(2+9*u);
+   const intensity=Math.exp(-(((y-654)/47)**2))*(.33+.67*wave);
+   reflected.fillStyle='rgba(239,173,65,'+(.18*intensity)+')';
+   reflected.fillRect(x+dx-w*.65,y-1,w*1.3,2.5+u);
+   reflected.fillStyle='rgba(255,213,120,'+(.64*intensity)+')';
+   reflected.fillRect(x+dx-w/2,y,w,1+1.6*u);
+  }
+ }
+}
+// Train rig: world-coordinate canvas, source-pixel anchors from motion.yaml.
+const trainCanvas=document.getElementById('trainCanvas'),steamCanvas=document.getElementById('smokeCanvas');
+const trainCtx=trainCanvas.getContext('2d'),steamCtx=steamCanvas.getContext('2d');
+let rigImages=new Map(),smokeEvents=[],assetMissing=new Set();
+function ready(img){return !!img&&img.complete&&img.naturalWidth>0}
+function setupTrainRig(){
+ rigImages=new Map();assetMissing=new Set();smokeEvents=[];
+ const tr=motion.tracks.train;
+ if(!tr.sprite){trainCanvas.hidden=true;actors.train.hidden=false;return}
+ trainCanvas.hidden=false;actors.train.hidden=true;
+ const files=[tr.sprite,...tr.wheels.map(w=>w[1]),...tr.connecting_rods.map(r=>r[0]),...tr.smoke_sprites];
+ for(const file of new Set(files)){
+  const img=new Image();rigImages.set(file,img);
+  img.onload=()=>{if(rigImages.get(file)!==img)return;assetMissing.delete(file);paint()};
+  img.onerror=()=>{if(rigImages.get(file)!==img)return;assetMissing.add(file);paint()};
+  img.src=file;
+ }
+ smokeEvents=buildSmokeEvents(motion);
+}
+function seeded(seed){let a=seed>>>0;return ()=>{a=(1664525*a+1013904223)>>>0;return a/4294967296}}
+function buildSmokeEvents(config){
+ const track=config.tracks.train;if(!track.sprite)return [];
+ const random=seeded(track.smoke_seed),events=[];
+
+ function emit(at){const [x,y,s]=world(config,'train',at),k=track.source_scale*s;
+  const [sx,sy]=track.chimney_outlet;events.push({at,x:x+sx*k,y:y+(sy-track.source_rail_y)*k,scale:1+(random()*2-1)*track.smoke_scale_jitter,rotation:(random()*2-1)*track.smoke_rotation_jitter_deg,vx:1+(random()*2-1)*.18,vy:1+(random()*2-1)*.16});
+ }
+ const keys=track.keyframes;
+ const first=keys.findIndex((key,i)=>i<keys.length-1&&keys[i+1][1]>key[1]);
+ if(first>=0)for(let n=0;n<1200;n++){const at=keys[first][0]+n*track.smoke_emit_interval_s;if(at>config.duration_s)break;emit(at);}
+ return events.sort((a,b)=>a.at-b.at);
+}
+function wheelPose(config,w,time){
+ const tr=config.tracks.train,[x,y,s]=world(config,'train',time),k=tr.source_scale*s;
+ const distance=x-world(config,'train',0)[0],r=w[4]*k;
+ const angle=w[6]*Math.PI/180+distance/r;
+ return {id:w[0],file:w[1],x:x+w[2]*k,y:y+(w[3]-tr.source_rail_y)*k,r,angle,
+  pinX:x+w[2]*k+r*w[5]*Math.cos(angle),pinY:y+(w[3]-tr.source_rail_y)*k+r*w[5]*Math.sin(angle)};
+}
+function paintTrain(time,shift=0){
+ trainCtx.clearRect(0,0,1280,720);const tr=motion.tracks.train;
+ if(!tr.sprite){actors.train.hidden=false;trainCanvas.hidden=true;return}
+ const art=rigImages.get(tr.sprite);
+ trainCanvas.hidden=false;actors.train.hidden=ready(art);trainCanvas.style.transform=shift?"translateX("+(shift/1280*100)+"%)":"";
+ if(!ready(art))return;
+ const [x,y,s]=world(motion,'train',time),k=tr.source_scale*s;
+ const by=y-tr.source_rail_y*k, [sw,sh]=tr.source_size;
+ if(tr.wagon_stretch){
+  const [cut,floor,originalTop,newTop]=tr.wagon_stretch,stretch=tr.wagon_horizontal_scale||1;
+  trainCtx.drawImage(art,0,originalTop,cut,floor-originalTop,x,by+newTop*k,cut*k*stretch,(floor-newTop)*k);
+  trainCtx.drawImage(art,0,floor,cut,sh-floor,x,by+floor*k,cut*k*stretch,(sh-floor)*k);
+  trainCtx.drawImage(art,cut,0,sw-cut,sh,x+cut*k*stretch,by,(sw-cut)*k,sh*k);
+ }else trainCtx.drawImage(art,x+tr.body_origin[0]*k,by+tr.body_origin[1]*k,sw*k,sh*k);
+ // Engraved-looking, widely tracked Victorian railway serif lettering.
+ if(tr.wagon_lettering&&tr.wagon_letter_positions){
+  trainCtx.save();trainCtx.translate(x,by);trainCtx.scale(k,k);
+  trainCtx.font='bold '+(tr.wagon_letter_size||31)+'px Georgia, "Times New Roman", serif';
+  trainCtx.textAlign='left';trainCtx.textBaseline='middle';
+  const chars=[...tr.wagon_lettering],spacing=tr.wagon_letter_spacing??3.1,widths=chars.map(c=>trainCtx.measureText(c).width),total=widths.reduce((a,b)=>a+b,0)+(chars.length-1)*spacing;
+  for(const [cx,cy] of tr.wagon_letter_positions){
+   let at=cx-total/2;
+   chars.forEach((ch,i)=>{trainCtx.fillStyle='#342716';trainCtx.fillText(ch,at+.9,cy+1.5);trainCtx.fillStyle=tr.wagon_letter_color||'#d9ba76';trainCtx.fillText(ch,at,cy);at+=widths[i]+spacing;});
+  }
+  trainCtx.restore();
+ }
+ const poses=new Map();
+ for(const wheel of tr.wheels){
+  const pose=wheelPose(motion,wheel,time);poses.set(pose.id,pose);const img=rigImages.get(pose.file);
+  trainCtx.save();trainCtx.translate(pose.x,pose.y);trainCtx.rotate(pose.angle);
+  if(ready(img)){trainCtx.drawImage(img,-pose.r,-pose.r,2*pose.r,2*pose.r)}
+  // A temporary wheel is visible if the user has not yet exported this PNG.
+  else{trainCtx.fillStyle='#922f3c';trainCtx.beginPath();trainCtx.arc(0,0,pose.r,0,Math.PI*2);trainCtx.fill();trainCtx.strokeStyle='#d7b56b';trainCtx.lineWidth=2;trainCtx.stroke();for(let i=0;i<6;i++){const a=i*Math.PI/3;trainCtx.beginPath();trainCtx.moveTo(0,0);trainCtx.lineTo(pose.r*Math.cos(a),pose.r*Math.sin(a));trainCtx.stroke()}}
+  trainCtx.restore();
+ }
+ for(const [file,a,b,left,right] of tr.connecting_rods){
+  const pa=poses.get(a),pb=poses.get(b),img=rigImages.get(file),dx=pb.pinX-pa.pinX,dy=pb.pinY-pa.pinY;
+  const separation=Math.hypot(dx,dy);if(separation===0)continue;
+  trainCtx.save();trainCtx.translate(pa.pinX,pa.pinY);trainCtx.rotate(Math.atan2(dy,dx));
+  if(ready(img)){const width=separation/(right[0]-left[0]),height=width*img.naturalHeight/img.naturalWidth;trainCtx.drawImage(img,-left[0]*width,-left[1]*height,width,height)}
+  else{trainCtx.strokeStyle='#d9b66e';trainCtx.lineWidth=4;trainCtx.lineCap='round';trainCtx.beginPath();trainCtx.moveTo(0,0);trainCtx.lineTo(separation,0);trainCtx.stroke()}
+  trainCtx.restore();
+ }
+}
+function paintSmoke(time){
+ steamCtx.clearRect(0,0,1280,720);
+ const tr=motion.tracks.train;if(!tr.sprite||document.getElementById('train').hidden)return;
+ for(const puff of smokeEvents){
+  const age=time-puff.at;if(age<0||age>=tr.smoke_lifetime_s)continue;
+  const u=age/tr.smoke_lifetime_s,stages=tr.smoke_stage_age_fraction,ws=tr.smoke_stage_width_px;
+  let index=stages.length-1;while(index>0&&u<stages[index])index--;
+  const next=Math.min(index+1,stages.length-1);
+  const f=next===index?0:(u-stages[index])/(stages[next]-stages[index]);
+  const width=lerp(ws[index],ws[next],f)*puff.scale;
+  const [initial,fullAt,fadeAt,final]=tr.smoke_opacity;
+  const opacity=u<fullAt?lerp(initial,1,u/Math.max(fullAt,.0001)):u>fadeAt?lerp(1,final,(u-fadeAt)/Math.max(1-fadeAt,.0001)):1;
+  const x=puff.x+tr.smoke_velocity[0]*age*puff.vx,y=puff.y+tr.smoke_velocity[1]*age*puff.vy;
+  // Crossfade only during the last 22% of a stage, avoiding jump cuts.
+  const mix=!stopMotion&&next!==index?Math.max(0,(f-.78)/.22):0;
+  steamCtx.save();steamCtx.translate(x,y);steamCtx.rotate(puff.rotation*Math.PI/180*u);
+  for(const [i,weight] of [[index,1-mix],[next,mix]]){
+   if(weight<=0)continue;const img=rigImages.get(tr.smoke_sprites[i]);if(!ready(img))continue;
+   const h=width*img.naturalHeight/img.naturalWidth;steamCtx.globalAlpha=Math.max(0,Math.min(1,opacity*weight));steamCtx.drawImage(img,-width/2,-h,width,h);
+  }
+  steamCtx.restore();
+ }
+}
+setupTrainRig();
+const boatCanvas=document.getElementById('boatCanvas'),boatFrontCanvas=document.getElementById('boatFrontCanvas');
+const boatCtx=boatCanvas.getContext('2d'),boatFrontCtx=boatFrontCanvas.getContext('2d');
+function setupBoatResolution(){const ratio=motion.boat_canvas_pixel_ratio||2;if(boatCanvas.width!==1280*ratio)boatCanvas.width=1280*ratio;if(boatCanvas.height!==720*ratio)boatCanvas.height=720*ratio;boatCtx.setTransform(ratio,0,0,ratio,0,0);boatCtx.imageSmoothingQuality='high';}
+setupBoatResolution();
+let boatImages=new Map();
+function setupBoatRig(){
+ setupBoatResolution();
+ boatImages=new Map();const b=motion.tracks.boat;
+ if(!b.sprite){boatCanvas.hidden=true;actors.boat.hidden=false;return}
+ for(const file of [b.sprite,b.oar_sprite,b.rower_sprite,b.lamp_head_sprite,b.lamp_foot_sprite,motion.banner_sprite].filter(Boolean)){
+  const img=new Image();boatImages.set(file,img);
+  img.onload=()=>{if(boatImages.get(file)!==img)return;assetMissing.delete(file);paint()};
+  img.onerror=()=>{if(boatImages.get(file)!==img)return;assetMissing.add(file);paint()};
+  img.src=file;
+ }
+}
+function rowingActive(time){const q=motion.tracks.boat.stroke_times;return !!q&&time>=q[0]&&time<q[1]}
+function oarPose(time){
+ const b=motion.tracks.boat,[x,y,s]=world(motion,'boat',time);
+ if(!b.oar_locks)return [];
+ const [start,end]=b.stroke_times,elapsed=time-start,p=2*Math.PI*elapsed/b.stroke_period_s;
+ const envelope=rowingActive(time)?Math.max(0,Math.min(1,elapsed/b.stroke_ramp_s,(end-time)/b.stroke_ramp_s)):0;
+ const angle=(b.stroke_angle_deg[0]+b.stroke_angle_deg[1]*envelope*Math.sin(p))*Math.PI/180;
+ // Compensate for projected foreshortening. The handle x-position then
+ // stays fixed while its y-position follows the stroke; both paws follow it.
+ const length=b.oar_length/Math.max(.78,Math.cos(angle))*s,pivot=b.oar_pivot_fraction;
+ return b.oar_locks.map(([lx,ly],i)=>{
+  const sign=i===0?-1:1,xx=x+lx*s,yy=y+ly*s;
+  return {x:xx,y:yy,sign,angle,length,pivot,phase:p,envelope,
+   feather:1-.24*envelope*Math.max(0,-Math.cos(p)),
+   handX:xx-sign*length*pivot*Math.cos(angle),handY:yy-length*pivot*Math.sin(angle),
+   tipX:xx+sign*length*(1-pivot)*Math.cos(angle),tipY:yy+length*(1-pivot)*Math.sin(angle)};
+ });
+}
+function rowerBounds(time){
+ const b=motion.tracks.boat,o=oarPose(time);if(o.length!==2)return null;
+ const [left,right,handY]=b.rower_grips,width=(o[1].handX-o[0].handX)/(right-left),height=width/(b.rower_size_ratio||.96);
+ return [o[0].handX-left*width,(o[0].handY+o[1].handY)/2-handY*height,width,height];
+}
+function paintBoat(time){
+ boatCtx.clearRect(0,0,1280,720);boatFrontCtx.clearRect(0,0,1280,720);
+ const b=motion.tracks.boat,art=boatImages.get(b.sprite);
+ if(!b.sprite||!ready(art)){boatCanvas.hidden=true;actors.boat.hidden=false;return}
+ boatCanvas.hidden=false;actors.boat.hidden=true;
+ if(document.getElementById('boat').hidden)return;
+ const [x,y,s]=world(motion,'boat',time),[bw,bh]=b.size,w=bw*s,h=bh*s,top=y-h;
+ const oars=oarPose(time),oar=boatImages.get(b.oar_sprite);
+ // Paper ripples at the blade tips during the power stroke, behind hull.
+ for(const o of oars){if(o.envelope<=0)continue;const power=Math.max(0,Math.cos(o.phase))*o.envelope;if(power<=0)continue;
+  boatCtx.save();boatCtx.strokeStyle='#9bc0c4';boatCtx.lineWidth=Math.max(.8,s*.42);boatCtx.globalAlpha=power*.65;boatCtx.lineCap='round';
+  for(let j=0;j<2;j++){const rx=o.tipX+o.sign*(j+1)*3*s,ry=o.tipY+(j+1)*2*s;boatCtx.beginPath();boatCtx.moveTo(rx-4*s,ry);boatCtx.quadraticCurveTo(rx,ry-2*s,rx+5*s,ry);boatCtx.stroke()}
+  boatCtx.restore();
+ }
+ boatCtx.drawImage(art,x,top,w,h);
+ drawPaperLamp(time,boatCtx);
+ // Both oars are one reusable sprite, mirrored at their fixed paper rowlocks.
+ for(const o of oars){boatCtx.save();boatCtx.translate(o.x,o.y);boatCtx.scale(o.sign,1);boatCtx.rotate(o.angle);boatCtx.scale(1,o.feather);
+  const height=o.length*(ready(oar)?oar.naturalHeight/oar.naturalWidth:.17);
+  if(ready(oar))boatCtx.drawImage(oar,-o.length*o.pivot,-height/2,o.length,height);
+  else{boatCtx.strokeStyle='#ca9d5b';boatCtx.lineWidth=Math.max(1,2*s);boatCtx.beginPath();boatCtx.moveTo(-o.length*o.pivot,0);boatCtx.lineTo(o.length*(1-o.pivot),0);boatCtx.stroke()}
+  boatCtx.restore();
+ }
+ // Repaint only the cut-paper front rim and hull above any foreground feet
+ // or gift corners, preserving the open interior behind the conductor.
+ if(b.front_rim_polygon?.length){boatFrontCtx.save();boatFrontCtx.beginPath();b.front_rim_polygon.forEach(([px,py],i)=>i?boatFrontCtx.lineTo(x+px*w,top+py*h):boatFrontCtx.moveTo(x+px*w,top+py*h));boatFrontCtx.closePath();boatFrontCtx.clip();boatFrontCtx.drawImage(art,x,top,w,h);boatFrontCtx.restore()}
+}
+setupBoatRig();
+const snowCtx=document.getElementById('snowCanvas').getContext('2d');
+function snowflakes(){const random=seeded(motion.snow_seed??812);return Array.from({length:Math.min(100,motion.snow_count??88)},()=>({x:random()*1280,y:random()*720,r:.8+random()*1.8,v:8+random()*13,drift:3+random()*9,phase:random()*Math.PI*2,opacity:.35+random()*.45}))}
+let flakes=snowflakes();
+function paintSnow(time,sizeScale=1){snowCtx.clearRect(0,0,1280,720);for(const f of flakes){const x=((f.x+f.drift*time+5*Math.sin(time*.55+f.phase))%1280+1280)%1280,y=(f.y+f.v*time)%720;snowCtx.globalAlpha=f.opacity;snowCtx.fillStyle='#f3eee3';snowCtx.beginPath();snowCtx.arc(x,y,f.r*sizeScale,0,2*Math.PI);snowCtx.fill()}snowCtx.globalAlpha=1}
+function sampleTime(time,fps){return stopMotion?Math.floor(time*fps+1e-7)/fps:time}
+function signedJitter(frame,seed=1){const random=seeded((frame*1664525+seed*1013904223)>>>0);return random()*2-1}
+function trainChild(id,time){let p=id;while(p){if(p==='train')return true;p=local(motion.tracks[p],time)[3]}return false}
+function poseAt(time){
+ const track=motion.tracks.capybara;if(!track.pose_sprites?.length)return null;
+ const [exit,descend,boat]=track.pose_times||[7.01,11.3,13.01];
+ if(time<exit)return {index:0,flip:false};
+ const pickup=track.pickup_pose_times;
+ if(pickup&&time>=pickup[0]&&time<pickup[2])return {index:time<pickup[1]?7:8,flip:false};
+ if(time>=boat){
+  if(rowingActive(time)||(motion.tracks.boat.coast_end_s&&time>=motion.tracks.boat.stroke_times[1]&&time<motion.tracks.boat.coast_end_s))return {index:6,flip:false,row:true};
+  const lift=track.lift_pose_times||[];
+  if(lift.length&&time>=lift[1])return {index:8,flip:false};
+  if(lift.length&&time>=lift[0])return {index:7,flip:false};
+  return {index:5,flip:false};
+ }
+ if(time>=descend){const y=world(motion,'capybara',time)[1],y0=world(motion,'capybara',descend)[1];return {index:3+Math.floor(Math.abs(y-y0)/(track.climb_step_px||12))%2,flip:false}}
+ const x=world(motion,'capybara',time)[0],previous=world(motion,'capybara',Math.max(exit,time-.04))[0],next=world(motion,'capybara',Math.min(descend,time+.04))[0];
+ const right=next-previous>.05||(time>=descend-.65&&time<descend);
+ return {index:1+Math.floor(Math.abs(x-world(motion,'capybara',exit)[0])/(track.walk_step_px||13))%2,flip:right};
+}
+const openNear=document.getElementById('openGiftNear'),openGlow=document.getElementById('openGiftGlow'),openButton=document.getElementById('openGift'),closeup=document.getElementById('giftCloseup'),closeImg=document.getElementById('unwrapImg'),lidImg=document.getElementById('jubakoLid'),faxMachine=document.getElementById('faxMachine'),faxPaper=document.getElementById('faxPaper'),faxLink=document.getElementById('faxLink'),paperShape=document.getElementById('paperShape'),sheetClipPath=document.getElementById('sheetClipPath'),faxPrint=document.getElementById('faxPrint');
+let openStart=null,openingElapsed=0,openPhase=-1,faxPlayed=false,snowCloseupKey='',finished=false,faxExpanded=false,faxPrinted=false,bannerCloseKey='',idleSnowTime=0;
+const stage=document.querySelector('.stage');
+let viewX=0,viewY=0,viewZoom=1,earWiggleStart=null,earNear=false,earLastEnd=-Infinity,faxReturnAt=null,drag=null,suppressClickUntil=0,pinch=null;
+const touchPoints=new Map();
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+let faxAudio=new Audio(motion.fax_sound||'fax_feed.wav');faxAudio.preload='auto';faxAudio.volume=motion.fax_volume??.42;
+let playbackRate=1,holdPointer=null,holdTimer=null,holdConsumed=false;
+function setPlaybackRate(rate){
+ if(playbackRate===rate)return;playbackRate=rate;
+ for(const a of [...Object.values(sounds),...chuffVoices,faxAudio]){
+  if(!a)continue;try{a.playbackRate=rate;a.preservesPitch=true;a.webkitPreservesPitch=true}catch{}
+ }
+}
+function canFastForward(){return playing&&!faxPrinted&&audioVisible();}
+function cancelFastForward(clearPointer=true){
+ if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}
+ setPlaybackRate(1);if(clearPointer)holdPointer=null;
+}
+function stopFaxAudio(){faxAudio.pause();try{faxAudio.currentTime=0}catch{}faxPlayed=false}
+function faxPaperPose(elapsed,release=0){
+ const [cx,y,startW,endW,length]=motion.fax_paper_geometry||[356,87,176,192,255],w=lerp(startW,endW,release),duration=motion.fax_feed_s||3.6,steps=motion.fax_feed_steps||12;
+ // Each feed pulse advances the whole sheet; the narrow curved shoulder remains fixed at the top outlet.
+ const raw=Math.max(0,Math.min(1,elapsed/duration)),n=Math.min(steps,Math.floor(raw*steps+1e-7));
+ const fraction=n/steps,L=length*fraction,b=y+L,flare=Math.min(1,L/110),hw=(w+(endW-w)*flare)/2;
+ const curl=Math.min(28,L*.68)*(1-.75*release),dip=Math.min(5,L*.12)*(1-.65*release);
+ const path='M '+(cx-w/2)+' '+y+' C '+(cx-w/2)+' '+(y+curl*.32)+' '+(cx-hw)+' '+(y+curl*.68)+' '+(cx-hw)+' '+(y+curl)+' L '+(cx-hw)+' '+b+' Q '+cx+' '+(b+dip)+' '+(cx+hw)+' '+b+' L '+(cx+hw)+' '+(y+curl)+' C '+(cx+hw)+' '+(y+curl*.68)+' '+(cx+w/2)+' '+(y+curl*.32)+' '+(cx+w/2)+' '+y+' Z';
+ return {path,remaining:length-L,complete:raw>=1,fraction};
+}
+// The moving sheet keeps its full document aspect ratio while its center
+// travels on a gentle rising arc to the right. The fax itself never moves.
+function faxFlightPose(feed,left,top,u){
+ const [cx,y,w,endW,L]=motion.fax_paper_geometry||[356,87,176,192,255],cy=y+L/2;
+ const delay=motion.fax_float_delay_s??.25,span=motion.fax_float_s||1.75,scale=motion.fax_float_scale||3;
+ const elapsed=feed-motion.fax_feed_s-delay,raw=Math.max(0,Math.min(1,elapsed/span));
+ const r=raw===1?1:Math.max(0,Math.min(1,sampleTime(raw*span,stopFPS)/span));
+ const expanded=r*r*(3-2*r);
+ const back=faxReturnAt===null?0:clamp((performance.now()-faxReturnAt)/1000/(motion.fax_return_s||1.25),0,1);
+ const progress=expanded*(1-back*back*(3-2*back)),unit=lerp(u,u/viewZoom*scale,progress);
+ const [tx,ty]=motion.fax_float_center||[1040,355],sx=left+cx*u,sy=top+cy*u;
+ const centerX=lerp(sx,tx+viewX*.25,progress),centerY=lerp(sy,ty+viewY*.25,progress)-30*Math.sin(Math.PI*progress);
+ return {left:centerX-cx*unit,top:centerY-cy*unit,unit,progress,settled:raw>=1};
+}
+function syncFax(left,top,u,opened,slideProgress,slideT){
+ faxMachine.hidden=!opened;
+ if(!opened){faxPaper.setAttribute("hidden","");return;}
+ const [x,y,w,h]=motion.fax_rect||[112,0,420,280];
+ setRect(faxMachine,left+x*u,top+y*u,w*u,h*u);
+ faxMachine.style.clipPath='inset(0 0 '+Math.max(0,(y+h-(motion.fax_box_rim_y||225))/h*100)+'% 0)';
+ if(faxMachine.getAttribute('src')!==(motion.fax_sprite||'fax_machine.png'))faxMachine.src=motion.fax_sprite||'fax_machine.png';
+ // Wait for lid to slide away and show the machine before feeding paper.
+ faxMachine.style.visibility=slideProgress>=1?'visible':'hidden';
+ const feed=slideT-(motion.lid_slide_s||.13)-(motion.fax_delay_s??.45);
+ if(feed<0){faxPaper.setAttribute("hidden","");return;}
+ if(!faxPlayed && playing){faxPlayed=true;if(soundEnabled&&audioVisible()){faxAudio.currentTime=Math.min(feed, motion.fax_feed_s);faxAudio.play().catch(()=>{})}}
+ if(playing&&soundEnabled&&audioVisible()&&faxPlayed&&feed<motion.fax_feed_s&&faxAudio.paused&&!faxAudio._pending){
+  faxAudio._pending=true;faxAudio.currentTime=feed;faxAudio.play().catch(()=>{}).finally(()=>{faxAudio._pending=false});
+ }
+ const flight=faxFlightPose(feed,left,top,u);
+ const q=faxPaperPose(feed>=motion.fax_feed_s?motion.fax_feed_s:sampleTime(feed,stopFPS),flight.progress);
+ if(q.fraction===0){faxPaper.setAttribute("hidden","");return;}
+ faxPaper.removeAttribute("hidden");
+ setRect(faxPaper,flight.left,flight.top,640*flight.unit,480*flight.unit);
+ document.getElementById('faxCurlShadow').style.opacity=String(1-flight.progress);
+ stableAttr(paperShape,'d',q.path);stableAttr(sheetClipPath,'d',q.path);
+ stableAttr(faxPrint,'transform','translate(0 '+(-q.remaining)+')');
+ const url=motion.gift_url||'https://lang.capylabo.com';stableAttr(faxLink,'href',url);
+ const art=document.getElementById('faxPageArt'),[ax,ay,aw,ah]=motion.fax_page_rect||[256.4,80.2,199.2,272];
+ const setSvgRect=(el,coords)=>['x','y','width','height'].forEach((key,i)=>stableAttr(el,key,coords[i]));
+ stableAttr(art,'href',motion.fax_page_sprite||'fax_page.png');setSvgRect(art,[ax,ay,aw,ah]);
+ const r=motion.fax_link_rect||[326,232,107,21];
+ setSvgRect(document.getElementById('faxLinkHalo'),r);setSvgRect(document.getElementById('faxLinkBloom'),r);setSvgRect(document.getElementById('faxLinkURLHit'),r);
+ stableAttr(document.getElementById('faxLinkHit'),'d',q.path);
+ faxPaper.style.setProperty('--action-glow',motion.action_glow_color||'#ffd288');
+ faxPaper.style.setProperty('--action-period',(motion.action_glow_period_s||2.1)+'s');
+ faxLink.classList.toggle('lit',q.complete);faxLink.classList.toggle('ready',q.complete&&flight.settled);stableAttr(faxLink,'tabindex',q.complete&&flight.settled?'0':'-1');
+ faxPrinted=q.complete;if(faxPrinted)cancelFastForward(false);finished=q.complete&&flight.settled;faxExpanded=finished&&flight.progress>0.001;
+ stage.classList.toggle('fax-expanded',faxExpanded);stage.classList.toggle('final-view',finished);replay.hidden=!finished;
+ if(finished){
+  const [cx,oy,,,len]=motion.fax_paper_geometry;
+  // Keep replay at its original end-screen position even after the paper returns.
+  const [tx,ty]=motion.fax_float_center||[1040,355],largeU=u/viewZoom*(motion.fax_float_scale||3);
+  replay.style.left=(tx+viewX*.25)/1280*100+'%';
+  replay.style.top=Math.min(92,(ty+viewY*.25+(len/2+5)*largeU+14)/720*100)+'%';
+ }
+}
+const depthIDs={skyline:.12,basilica:.1,water:.37,bridge:.28,smoke:.28,train:.28,descent:.28,boat:.5,boatFront:.5,capybara:.5,trees:1.35,snow:.65};
+const cameraPlanes={};
+for(const id of Object.keys(depthIDs)){
+ const layer=document.getElementById(id),plane=document.createElement('div');
+ plane.className='camera-plane';layer.classList.add('camera-bounded');
+ while(layer.firstChild)plane.appendChild(layer.firstChild);
+ layer.appendChild(plane);cameraPlanes[id]=plane;
+}
+// Only rewrite camera properties when the values actually change.
+function cameraStyle(el,key,value){if(el.style[key]!==value)el.style[key]=value;}
+function stableAttr(el,key,value){const v=String(value);if(el.getAttribute(key)!==v)el.setAttribute(key,v);}
+let lastCameraKey='';
+
+function setupLadder(){
+ const [x,y,w,h,step]=motion.ladder_rect||[625,455,26,205,15],e=document.querySelector('#descent .ladder');
+ e.style.left=x/1280*100+'%';e.style.top=y/720*100+'%';e.style.width=w/1280*100+'%';e.style.height=h/720*100+'%';e.style.setProperty('--rung-spacing',step/h*100+'%');
+}
+setupLadder();
+// All paper supports are drawn in the boat layer. The lantern's shaft is the folded banner itself.
+function bannerBounds(time){
+ const b=motion.tracks.boat,[x,y,s]=world(motion,'boat',time),[lx,ly,lh]=b.lamp_mount,
+ headH=lh*(b.lamp_head_fraction||.39)*s,footH=lh*(b.lamp_foot_fraction||.1185)*s,baseY=y+ly*s,headTop=baseY-lh*s;
+ const h=lh*s-headH-footH,w=(motion.banner_width||72)*s,cx=x+lx*s,right=cx+2.25*s,top=headTop+headH,cy=top+h/2;
+ return {right,cy,w,h,cx,baseY,headTop,headH,footH};
+}
+function bannerProgress(time){
+ const start=motion.banner_start_s,span=motion.banner_fold_s;
+ const unfolded=clamp((time-start)/span,0,1);
+ if(openStart===null)return unfolded;
+ const closeStart=Math.max(0,(motion.approach_s||1.45)-(motion.banner_close_lead_s??.35));
+ const close=clamp((sampleTime(openingElapsed,stopFPS)-closeStart)/(motion.banner_close_s||.85),0,1);
+ return unfolded*(1-close);
+}
+function drawPaperLamp(time,ctx){
+ const b=motion.tracks.boat,head=boatImages.get(b.lamp_head_sprite),foot=boatImages.get(b.lamp_foot_sprite),art=boatImages.get(motion.banner_sprite);
+ const bannerArt=document.getElementById('paperBannerArt');
+ if(!b.lamp_mount||!ready(head)||!ready(foot)||!ready(art)){bannerArt.hidden=true;return;}
+ const q=bannerBounds(time),p=bannerProgress(time);
+ // Use the same image, at the same boat-local coordinates, before and after click.
+ // Until fully unfolded the accordion geometry is rasterized on the boat canvas.
+ const flat=p>=1;bannerArt.hidden=!flat;
+ if(flat){if(bannerArt.getAttribute('src')!==motion.banner_sprite)bannerArt.src=motion.banner_sprite;setRect(bannerArt,q.right-q.w,q.cy-q.h/2,q.w,q.h);}
+ const angle=(1-p*p*(3-2*p))*Math.PI*.48,n=motion.banner_panels||8,dx=q.w/n*Math.cos(angle),dy=q.h*.055*Math.sin(angle);
+ let x=q.right,y=q.cy-q.h/2;
+ if(!flat)for(let i=n-1;i>=0;i--){
+  const slant=(i%2?1:-1)*dy,cx=x-dx,cy=y+slant;
+  ctx.save();ctx.translate(cx,cy);ctx.transform(1,slant/-dx,0,1,0,0);const face=Math.max(0,Math.min(1,(p-.04)/.24));
+  ctx.drawImage(art,art.naturalWidth*.965,0,art.naturalWidth*.025,art.naturalHeight,0,0,dx+.25,q.h);
+  if(face>0){ctx.globalAlpha=face;ctx.drawImage(art,i*art.naturalWidth/n,0,art.naturalWidth/n,art.naturalHeight,0,0,dx+.25,q.h);ctx.globalAlpha=1;}
+  ctx.fillStyle='rgba(88,53,26,'+(i%2?.24:.06)*Math.sin(angle)+')';ctx.fillRect(0,0,dx,q.h);ctx.restore();
+  x=cx;y=cy;
+ }
+ const hw=q.headH*head.naturalWidth/head.naturalHeight,fw=q.footH*foot.naturalWidth/foot.naturalHeight;
+ ctx.drawImage(head,q.cx-hw/2,q.headTop,hw,q.headH+.25);
+ ctx.drawImage(foot,q.cx-fw/2,q.baseY-q.footH,fw,q.footH);
+}
+function paintBanner(time){
+ const p=bannerProgress(time),visible=p>=1&&openStart===null;
+ openButton.classList.toggle('visible',visible);actors.gift.classList.toggle('action-glow',visible);actors.gift.style.setProperty('--action-period',(motion.action_glow_period_s||1.85)+'s');openNear.classList.toggle('visible',visible);openButton.disabled=!visible;openNear.disabled=!visible;
+ if(!visible)return;
+ const {right,cy,w,h}=bannerBounds(time);
+
+ openButton.style.setProperty('--action-glow',motion.action_glow_color||'#ffd288');
+ openButton.style.setProperty('--action-period',(motion.action_glow_period_s||2.1)+'s');
+ setRect(openButton,right-w,cy-h/2,w,h);
+ const [gx,gy,gs]=world(motion,'gift',time),[gw,gh]=motion.tracks.gift.size,[px,py]=motion.gift_open_hit_padding||[46,40];
+ setRect(openNear,gx-px,gy-gh*gs-py,gw*gs+2*px,gh*gs+2*py);
+}
+let openingImages=[];function preloadOpening(){openingImages=(motion.unwrap_sprites||[]).map(src=>{const i=new Image();i.src=src;return i})}preloadOpening();
+function resetOpening(){snowCloseupKey='';bannerCloseKey='';openStart=null;openingElapsed=0;idleSnowTime=0;finished=false;faxExpanded=false;viewX=0;viewY=0;viewZoom=1;earWiggleStart=null;earNear=false;earLastEnd=-Infinity;faxPrinted=false;lastCameraKey="";cancelFastForward();pinch=null;touchPoints.clear();actors.gift.classList.remove('action-glow');faxReturnAt=null;drag=null;suppressClickUntil=0;stage.classList.remove('final-view','dragging','fax-expanded','camera-closeup');replay.hidden=true;openPhase=-1;closeup.style.display='none';faxMachine.hidden=true;faxPaper.setAttribute("hidden","");faxLink.classList.remove('ready');faxLink.classList.remove('lit');faxLink.setAttribute('tabindex','-1');stopFaxAudio();lidImg.hidden=true;actors.gift.style.visibility='';actors.gift.style.translate='';actors.gift.style.scale='';actors.gift.style.transformOrigin='';for(const id of Object.keys(depthIDs)){const e=cameraPlanes[id];e.style.transform='';e.style.transformOrigin='';}for(const id of ids.filter(x=>x.startsWith('gift_'))){actors[id].style.translate='';actors[id].style.scale='';}openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible')}
+function cameraFocus(){
+ const [gx,gy,gs]=world(motion,'gift',motion.duration_s),[gw,gh]=motion.tracks.gift.size,[cx,cy,cs]=world(motion,'capybara',motion.duration_s),[cw,ch]=motion.tracks.capybara.size;
+ return [640+(cx+cw*cs/2-gx-gw*gs/2)*1.5,445+(cy-ch*cs*.74-gy+gh*gs/2)*1.5];
+}
+function setViewZoom(z){
+ if(!finished)return;
+ const value=clamp(z,1,motion.final_view_zoom_limit||2.6);
+ if(value===viewZoom)return;viewZoom=value;
+ // The animation-frame callback is the only writer of camera geometry.
+}
+function earPresentation(){return playing&&poseAt(sampleTime(t,stopFPS))?.index===8;}
+function earPoseSource(base){
+ if(earWiggleStart===null)return base;
+ const frames=motion.ear_wiggle_sprites||[],frame=Math.max(0,Math.floor((performance.now()-earWiggleStart)*(motion.ear_wiggle_fps||5)/1000));
+ if(frame<frames.length)return frames[frame];
+ earWiggleStart=null;earLastEnd=performance.now();return base;
+}
+function syncEarWiggle(){
+ if(!earPresentation()){earWiggleStart=null;earNear=false;return;}
+ const img=actors.capybara.querySelector('img'),src=earPoseSource(motion.tracks.capybara.pose_sprites[8]);
+ if(src&&img.getAttribute('src')!==src)img.src=src;
+}
+function earHover(e){
+ if(e.pointerType==='touch'||e.buttons||!earPresentation()){earNear=false;return;}
+ const img=actors.capybara.querySelector('img'),r=img.getBoundingClientRect();
+ const ratio=384/699,w=Math.min(r.width,r.height*ratio),h=w/ratio,x=r.left+(r.width-w)/2,y=r.top+(r.height-h)/2;
+ const rad=Math.max(12,w*(motion.ear_hover_radius||.14));
+ const near=[.21,.79].some(cx=>Math.hypot(e.clientX-(x+cx*w),e.clientY-(y+.17*h))<=rad);
+ if(near&&!earNear&&earWiggleStart===null&&performance.now()-earLastEnd>=(motion.ear_hover_cooldown_s||.45)*1000&&earPoses.length&&earPoses.every(i=>i.complete&&i.naturalWidth>0)){earWiggleStart=performance.now();}
+ earNear=near;
+}
+function closeupGeometry(){
+ const [gx,gy,gs]=world(motion,'gift',motion.duration_s),[gw,gh]=motion.tracks.gift.size,[ax,ay,aw]=motion.unwrap_anchor||[320,350,380],zoom=1.5;
+ const u=gw*gs*zoom/aw,fx=640,fy=445,by=fy+gh*gs*zoom/2;
+ const [zx,zy]=cameraFocus();return {u:u*viewZoom,left:zx+(fx-ax*u+viewX-zx)*viewZoom,top:zy+(by-ay*u+viewY-zy)*viewZoom};
+}
+function setRect(e,x,y,w,h){cameraStyle(e,'left',x/1280*100+'%');cameraStyle(e,'top',y/720*100+'%');cameraStyle(e,'width',w/1280*100+'%');cameraStyle(e,'height',h/720*100+'%');}
+function syncOpening(now=performance.now()){
+ paintBanner(sampleTime(t,stopFPS));
+ if(openStart===null)return;
+ const elapsed=openingElapsed,d=motion.approach_s||1.45,progress=Math.min(1,elapsed/d),p=progress*progress*(3-2*progress);
+ const fanKey=bannerProgress(t).toFixed(6);
+ if(fanKey!==bannerCloseKey){bannerCloseKey=fanKey;paintBoat(t);}
+ const snowT=sampleTime(t+idleSnowTime+elapsed,stopFPS),snowSize=lerp(1,motion.closeup_snow_scale||2.45,p)*(1+.3*(viewZoom-1)),snowKey=snowT+'|'+Math.round(snowSize*100);
+ if(snowKey!==snowCloseupKey){snowCloseupKey=snowKey;paintSnow(snowT,snowSize);}
+ const [x,y,s]=world(motion,'gift',motion.duration_s),[w,h]=motion.tracks.gift.size,fx=x+w*s/2,fy=y-h*s/2;
+ const [zx,zy]=cameraFocus();
+ stage.classList.toggle('camera-closeup',progress>=1);
+ const cameraKey=[p,viewZoom,viewX,viewY].join('|');
+ if(cameraKey!==lastCameraKey){lastCameraKey=cameraKey;
+ for(const [id,z] of Object.entries(depthIDs)){const e=cameraPlanes[id],extra=1+(viewZoom-1)*Math.min(1,z*2),tx=(640-fx)*z*p/.5+viewX*z*2,ty=(445-fy)*z*p/.5+viewY*z*2;e.style.transformOrigin=100*fx/1280+'% '+100*fy/720+'%';e.style.transform='translate('+((extra*tx+(extra-1)*(fx-zx))/1280*100)+'%,'+((extra*ty+(extra-1)*(fy-zy))/720*100)+'%) scale('+((1+z*p)*extra)+')'}
+ for(const id of ids.filter(x=>x.startsWith('gift_'))){const e=actors[id],[gx,gy,gs]=world(motion,id,motion.duration_s),[gw,gh]=motion.tracks[id].size,dx=(gx+gw*gs/2-fx)*.28*p+(640-fx)*.56*p+viewX*.56,dy=(gy-gh*gs/2-fy)*.28*p+(445-fy)*.56*p+viewY*.56;const extra=1+(viewZoom-1)*.56;e.style.translate=((extra*dx+(extra-1)*(gx+gw*gs/2-zx))/(gw*gs)*100)+'% '+((extra*dy+(extra-1)*(gy-gh*gs/2-zy))/(gh*gs)*100)+'%';e.style.scale=String((1+.28*p)*extra)}
+ actors.gift.style.transformOrigin='center';actors.gift.style.translate=((640-fx)*p/(w*s)*100)+'% '+((445-fy)*p/(h*s)*100)+'%';actors.gift.style.scale=String(1+.5*p);}
+ if(progress<1)return;
+ actors.gift.style.visibility='hidden';closeup.style.display='block';
+ const frames=motion.unwrap_sprites||[],dt=motion.unwrap_frame_s||.38,unwrapT=Math.max(0,elapsed-d),idx=Math.min(frames.length-1,Math.floor(unwrapT/dt));
+ const {u,left,top}=closeupGeometry();setRect(closeImg,left,top,640*u,480*u);
+ if(idx!==openPhase&&frames[idx]){openPhase=idx;closeImg.src=frames[idx];}
+ const opened=idx===frames.length-1,slideT=Math.max(0,unwrapT-(frames.length-1)*dt),k=Math.min(1,slideT/(motion.lid_slide_s||.13));
+ lidImg.hidden=!opened;
+ syncFax(left,top,u,opened,k,slideT);
+ 
+ if(opened){
+  const [lx,ly,lw,lh]=motion.lid_rect;
+  if(lidImg.getAttribute('src')!==(motion.lid_sprite||'jubako_lid.png'))lidImg.src=motion.lid_sprite||'jubako_lid.png';
+  setRect(lidImg,left+(lx+(motion.lid_slide_px||360)*k)*u,top+ly*u,lw*u,lh*u);
+ }
+}
+// Only the completed scene supports viewpoint dragging. The same gesture
+// works with mouse, pen and a single finger. Dragging never activates a link.
+stage.addEventListener('dragstart',e=>{if(finished||holdPointer)e.preventDefault()});
+stage.addEventListener('pointermove',earHover,{passive:true});
+stage.addEventListener('pointerleave',()=>{earNear=false;});
+stage.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||!canFastForward()||e.target.closest('button,a,input,label,[role="button"]'))return;
+ holdConsumed=false;holdPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+ holdTimer=setTimeout(()=>{holdTimer=null;if(holdPointer&&canFastForward()){holdConsumed=true;setPlaybackRate(motion.fast_forward_rate||2);}},(motion.fast_forward_hold_s||.35)*1000);
+},true);
+document.addEventListener('pointermove',e=>{
+ if(holdPointer&&e.pointerId===holdPointer.id&&!holdConsumed&&Math.hypot(e.clientX-holdPointer.x,e.clientY-holdPointer.y)>12)cancelFastForward();
+},{passive:true,capture:true});
+function releaseHold(e){
+ if(!holdPointer||e.pointerId!==holdPointer.id)return;
+ if(holdConsumed)suppressClickUntil=performance.now()+650;
+ cancelFastForward();holdConsumed=false;
+}
+document.addEventListener('pointerup',releaseHold,true);
+document.addEventListener('pointercancel',releaseHold,true);
+stage.addEventListener('contextmenu',e=>{if(holdPointer||holdConsumed)e.preventDefault();});
+stage.addEventListener('wheel',e=>{if(!finished||!playing)return;e.preventDefault();setViewZoom(viewZoom*Math.exp(-e.deltaY*(e.deltaMode===1?.04:.0025)))},{passive:false});
+function pinchDistance(){const [a,b]=touchPoints.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;}
+stage.addEventListener('pointerdown',e=>{
+ if(finished&&playing&&e.pointerType==='touch'&&!e.target.closest('button,input,label')){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size===2){pinch={distance:Math.max(1,pinchDistance()),zoom:viewZoom};drag=null;suppressClickUntil=performance.now()+450;for(const id of touchPoints.keys())try{stage.setPointerCapture(id)}catch{};return;}}
+ if(!finished||!playing||!e.isPrimary||e.button!==0||e.target.closest('button,input,label'))return;
+ suppressClickUntil=0;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:viewX,vy:viewY,moved:false};
+});
+stage.addEventListener('pointermove',e=>{
+ if(touchPoints.has(e.pointerId)){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch){e.preventDefault();setViewZoom(pinch.zoom*pinchDistance()/pinch.distance);suppressClickUntil=performance.now()+450;return;}}
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+ if(!drag.moved){drag.moved=true;stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}}
+ e.preventDefault();
+ const rect=stage.getBoundingClientRect(),[mx,my]=motion.final_view_drag_limit||[38,24];
+ viewX=clamp(drag.vx+dx*1280/rect.width*.48,-mx,mx);
+ viewY=clamp(drag.vy+dy*720/rect.height*.48,-my,my);
+});
+function endViewDrag(e){
+ touchPoints.delete(e.pointerId);if(pinch){pinch=null;drag=null;suppressClickUntil=performance.now()+450;stage.classList.remove('dragging');return;}
+ if(!drag||drag.id!==e.pointerId)return;
+ if(drag.moved){suppressClickUntil=performance.now()+450;e.preventDefault();}
+ drag=null;stage.classList.remove('dragging');
+ if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
+}
+stage.addEventListener('pointerup',endViewDrag);
+stage.addEventListener('pointercancel',endViewDrag);
+stage.addEventListener('lostpointercapture',endViewDrag);
+// Capture phase precedes both the SVG link and document playback toggle.
+document.addEventListener('click',e=>{
+ if(e.detail!==0&&performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();suppressClickUntil=0;}
+},true);
+faxLink.addEventListener('click',e=>{
+ if(!finished||!faxLink.classList.contains('ready')){e.preventDefault();return;}
+ if(faxReturnAt===null){faxReturnAt=performance.now();syncOpening();}
+ // Native target=_blank link opens the new tab; the original scene stays alive.
+});
+function beginOpening(){if(openStart!==null||openButton.disabled)return;t=motion.duration_s;openingElapsed=0;openStart=performance.now();actors.gift.classList.remove('action-glow');openButton.classList.remove('visible');openGlow.classList.remove('visible');openNear.classList.remove('visible');if(!playing)void startPlayback();syncOpening()}
+openButton.addEventListener('click',beginOpening);openNear.addEventListener('click',beginOpening);
+function paint(force=true){
+ const rate=stopFPS,vt=sampleTime(t,rate),st=sampleTime(t,Math.max(1,Math.round(rate*(motion.smoke_fps_ratio??2/3)))),rt=sampleTime(t,Math.max(1,Math.round(rate*(motion.reflection_fps_ratio??2/3))));
+ const frame=Math.floor(vt*rate+1e-7),key=[stopMotion,rate,vt,st,rt].join('|');
+ if(force||key!==lastVisualKey){
+  lastVisualKey=key;
+  const shift=stopMotion?signedJitter(frame,19)*(motion.registration_jitter_px??.35):0;
+  const flicker=stopMotion?signedJitter(frame,71)*(motion.lighting_flicker??.018):0;
+  document.querySelector('.stage').style.filter=flicker?'brightness('+String(1+flicker)+')':'';
+  paintReflections(rt);paintSmoke(st);paintTrain(vt,shift);paintBoat(vt);paintSnow(vt);
+  for(const id of ids){
+   const track=motion.tracks[id],[x,y,s,angle]=world(motion,id,vt),[w,h]=track.size,el=actors[id];
+   if(id==='gift')el.classList.toggle('on-train',trainChild(id,vt));
+   const dx=trainChild(id,vt)?shift:id==='capybara'&&stopMotion?signedJitter(frame,23)*.3:0;
+   el.style.left=100*(x+dx)/1280+'%';el.style.top=100*(y-h*s)/720+'%';el.style.width=100*w*s/1280+'%';el.style.height=100*h*s/720+'%';el.style.backgroundColor=track.color;el.style.transform=angle?"rotate("+angle+"deg)":"";
+   if(id==='capybara'){
+    const pose=poseAt(vt),img=el.querySelector('img');
+    el.classList.remove('cab-portrait');el.style.clipPath=pose?.index===0?'inset(0 0 49% 0)':'';
+    if(pose&&track.pose_sprites[pose.index]){
+     const src=pose.index===8?earPoseSource(track.pose_sprites[8]):track.pose_sprites[pose.index];if(img.getAttribute('src')!==src)img.src=src;img.style.transform=pose.flip?'scaleX(-1)':'';
+     // Cab and walking sprites share identical world bounds; only rowing uses a special grip layout.
+     if(pose.row){
+      const bounds=rowerBounds(vt);
+      if(bounds){const [rx,ry,rw,rh]=bounds;el.style.left=100*rx/1280+'%';el.style.top=100*ry/720+'%';el.style.width=100*rw/1280+'%';el.style.height=100*rh/720+'%';}
+     }
+
+    }
+   }
+  }
+  const assetStatus=document.getElementById("assetStatus");assetStatus.hidden=assetMissing.size===0;assetStatus.textContent=assetMissing.size?"Missing scene assets: "+[...assetMissing].join(", "):"";
+ }
+ syncAudio();
+}
+const controlPopup=document.getElementById('controlPopup'),restartRow=document.getElementById('restartRow');
+let playbackStarted=false;
+function setPlaying(v){
+ playing=v;last=performance.now();if(v)playbackStarted=true;restartRow.hidden=!playbackStarted;play.textContent='Play';controlPopup.hidden=v;
+ if(!v){cancelFastForward();faxAudio.pause();drag=null;stage.classList.remove('dragging');}syncAudio();
+}
+function load(text){const config=parseMotion(text);motion=config;t=0;playbackStarted=false;resetOpening();faxAudio=new Audio(motion.fax_sound||'fax_feed.wav');faxAudio.preload='auto';faxAudio.volume=motion.fax_volume??.42;preloadOpening();setupLadder();stopMotion=motion.stop_motion_default!==false;stopFPS=motion.stop_motion_fps||5;flakes=snowflakes();setupSprites();setupTrainRig();setupBoatRig();setupAudio();status.className='status';status.textContent="";setPlaying(false);paint()}
+function stopInactiveAudio(){for(const a of [...Object.values(sounds),...chuffVoices,faxAudio,wheelPreview])if(a)a.pause();lastChuffT=null;}
+function noticeInteraction(){lastInteraction=performance.now();if(previewRequested&&!playing)playWheelPreview();}
+for(const event of ['pointerdown','pointermove','wheel','keydown','touchstart'])document.addEventListener(event,noticeInteraction,{passive:true,capture:true});
+function tabState(active){tabActive=active&&!document.hidden;last=performance.now();if(!tabActive){cancelFastForward();stopInactiveAudio();}else{noticeInteraction();syncAudio();}}
+document.addEventListener('visibilitychange',()=>tabState(!document.hidden&&document.hasFocus()));
+window.addEventListener('blur',()=>tabState(false));window.addEventListener('focus',()=>tabState(true));
+function tick(now){
+ if(previewRequested&&!playing){if(ambientAllowed())playWheelPreview();else if(wheelPreview&&!wheelPreview.paused)wheelPreview.pause();}
+ if(playing&&audioVisible()){
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000))*playbackRate;
+  if(t<motion.duration_s){t=Math.min(motion.duration_s,t+dt);paint(false)}
+  else if(openStart!==null){openingElapsed+=dt}
+  else {idleSnowTime+=dt;paintSnow(sampleTime(t+idleSnowTime,stopFPS))}
+ }
+ if(audioVisible()){syncOpening(now);syncEarWiggle();}syncBoilerAmbience(now);last=now;requestAnimationFrame(tick)
+}
+function togglePlayback(){if(priming)return;if(playing){setPlaying(false);paint(false)}else void startPlayback(false)}
+play.addEventListener('click',togglePlayback);
+replay.addEventListener('click',()=>{void startPlayback(true)});
+document.getElementById('restart').addEventListener('click',()=>{void startPlayback(true)});
+sound.addEventListener('click',toggleSound);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing){e.preventDefault();setPlaying(false);paint(false);}});
+document.addEventListener('click',e=>{
+ // Buttons, inputs, settings panel, opening hotspot and the final URL are protected.
+ if(e.target.closest('button,a,input,label,.control-panel,[role="button"]'))return;
+ if(e.defaultPrevented||playing&&faxExpanded)return;
+ togglePlayback();
+});
+// A local file uses the embedded snapshot. Hosted pages prefer the sibling YAML.
+if(location.protocol!=='file:')fetch('motion.yaml',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing motion.yaml');return r.text()}).then(s=>{if(!playing&&t===0&&!priming)load(s)}).catch(err=>{console.warn('Using embedded motion configuration:',err.message)});
+paint();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

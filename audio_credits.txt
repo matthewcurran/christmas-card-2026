@@ -1,0 +1,13 @@
+CapyLabo v34 — field recording credits
+
+boiler.wav: excerpt of stationary steam locomotive JŽ 06-018, from
+“Steam train at station.webm”, Petar Milošević, Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Steam_train_at_station.webm
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Changes: extracted audio, trimmed, filtered, level adjusted, crossfaded for loop.
+The adapted boiler.wav is distributed under CC BY-SA 4.0.
+
+wheel_preview.wav: excerpt of “Стук колёс поезда.ogg” by Ural-66.
+https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Changes: trimmed, filtered, level adjusted, crossfaded for loop.

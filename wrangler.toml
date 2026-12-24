@@ -1,0 +1,17 @@
+name = "capylabo-ja-christmas-2026"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Test on workers.dev first. Uncomment the next line when ready for production.
+# routes = [{ pattern = "ja.capylabo.com/christmas-2026/*", zone_name = "capylabo.com" }]
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[vars]
+PROJECT = "christmas"
